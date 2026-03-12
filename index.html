@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alcohol Risk Gene Assessment</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .screen { display: none; max-width: 680px; width: 100%; }
+    .screen.active { display: block; }
+    .hidden { display: none !important; }
+
+    h1 { font-size: 2rem; margin-bottom: 0.5rem; color: #f1f5f9; }
+    h2 { font-size: 1.6rem; margin-bottom: 1.5rem; color: #f1f5f9; }
+    .subtitle { color: #94a3b8; margin-bottom: 1.5rem; font-size: 1.1rem; }
+
+    .privacy-badge {
+      background: #1e3a2f; border: 1px solid #22c55e; color: #86efac;
+      padding: 10px 16px; border-radius: 8px; margin-bottom: 2rem;
+      font-size: 0.9rem;
+    }
+
+    .cta-group { display: flex; flex-direction: column; gap: 12px; }
+
+    .btn-primary {
+      background: #3b82f6; color: white; border: none;
+      padding: 14px 24px; border-radius: 10px; font-size: 1rem;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .btn-primary:hover { background: #2563eb; }
+
+    .btn-secondary {
+      background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+      padding: 14px 24px; border-radius: 10px; font-size: 1rem;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .btn-secondary:hover { background: #334155; }
+
+    .btn-link { background: none; border: none; color: #64748b; cursor: pointer; text-decoration: underline; font-size: 0.9rem; margin-top: 8px; }
+
+    .collapsible { background: #1e293b; border-radius: 10px; padding: 16px; margin-top: 1rem; }
+    .collapsible h3 { color: #93c5fd; margin-bottom: 8px; font-size: 0.95rem; }
+    .collapsible p { color: #94a3b8; font-size: 0.9rem; margin-bottom: 6px; line-height: 1.5; }
+
+    .progress-bar { background: #1e293b; border-radius: 99px; height: 8px; margin-bottom: 8px; }
+    #progress-fill { background: #3b82f6; height: 100%; border-radius: 99px; transition: width 0.3s; }
+    #progress-label { color: #64748b; font-size: 0.85rem; margin-bottom: 1.5rem; }
+
+    #question-card { background: #1e293b; border-radius: 14px; padding: 24px; margin-bottom: 1.5rem; }
+    #question-card h3 { color: #93c5fd; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+    #question-card p.question-text { font-size: 1.1rem; line-height: 1.6; margin-bottom: 1.5rem; }
+    .answer-options { display: flex; flex-direction: column; gap: 10px; }
+    .answer-btn {
+      background: #0f172a; border: 1px solid #334155; color: #cbd5e1;
+      padding: 12px 16px; border-radius: 8px; text-align: left; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .answer-btn:hover { border-color: #3b82f6; color: #93c5fd; }
+    .answer-btn.selected { border-color: #3b82f6; background: #1e3a5f; color: #93c5fd; }
+    .tip-toggle { color: #475569; font-size: 0.85rem; cursor: pointer; margin-top: 12px; display: block; }
+    .tip-text { color: #64748b; font-size: 0.85rem; margin-top: 8px; font-style: italic; }
+
+    .nav-buttons { display: flex; gap: 12px; }
+
+    #score-display { text-align: center; margin-bottom: 2rem; }
+    #score-number { font-size: 5rem; font-weight: 700; line-height: 1; }
+    #score-label { font-size: 1.4rem; font-weight: 600; margin-top: 4px; }
+    .score-low    { color: #4ade80; }
+    .score-moderate { color: #facc15; }
+    .score-elevated { color: #fb923c; }
+    .score-high   { color: #f87171; }
+
+    #gene-cards { display: flex; flex-direction: column; gap: 12px; margin-bottom: 1.5rem; }
+    .gene-card { background: #1e293b; border-radius: 12px; padding: 16px; border-left: 4px solid #334155; }
+    .gene-card.risk-low      { border-left-color: #4ade80; }
+    .gene-card.risk-moderate { border-left-color: #facc15; }
+    .gene-card.risk-elevated { border-left-color: #fb923c; }
+    .gene-card.risk-high     { border-left-color: #f87171; }
+    .gene-card.risk-unknown  { border-left-color: #475569; }
+    .gene-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; flex-wrap: wrap; gap: 6px; }
+    .gene-name { font-weight: 700; font-size: 1rem; }
+    .gene-pathway { font-size: 0.75rem; color: #64748b; }
+    .gene-variant { font-family: monospace; font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px; }
+    .gene-text { font-size: 0.9rem; color: #cbd5e1; line-height: 1.5; }
+    .risk-badge { font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
+    .risk-badge.Low      { background: #14532d; color: #4ade80; }
+    .risk-badge.Moderate { background: #713f12; color: #facc15; }
+    .risk-badge.Elevated { background: #7c2d12; color: #fb923c; }
+    .risk-badge.High     { background: #7f1d1d; color: #f87171; }
+    .risk-badge.Unknown  { background: #1e293b; color: #64748b; border: 1px solid #334155; }
+
+    #summary-text { color: #94a3b8; line-height: 1.7; margin-bottom: 1.5rem; font-size: 0.95rem; }
+    .disclaimer { background: #1e293b; border-radius: 8px; padding: 12px 16px; font-size: 0.8rem; color: #64748b; margin-bottom: 1.5rem; line-height: 1.5; }
+    .action-buttons { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+    .action-buttons .btn-primary, .action-buttons .btn-secondary { width: 100%; text-align: center; }
+  </style>
+</head>
+<body>
+  <!-- SCREEN 1: Welcome -->
+  <div id="screen-welcome" class="screen active">
+    <h1>&#x1f9ec; Alcohol Risk Gene Assessment</h1>
+    <p class="subtitle">Understand your genetic predisposition to alcohol risk</p>
+    <div class="privacy-badge">&#x1f512; Your data never leaves this browser. Nothing is uploaded.</div>
+    <div class="cta-group">
+      <button id="btn-upload" class="btn-primary">&#x1f4c1; Upload 23andMe Raw Data</button>
+      <button id="btn-manual" class="btn-secondary">&#x270f;&#xfe0f; Answer Questions Manually</button>
+    </div>
+    <input type="file" id="file-input" accept=".txt" style="display:none">
+    <div id="upload-guide" class="collapsible hidden">
+      <h3>How to export your raw data</h3>
+      <p><strong>23andMe:</strong> Account &rarr; Settings &rarr; 23andMe Data &rarr; Download Raw Data</p>
+      <p><strong>AncestryDNA:</strong> DNA &rarr; Settings &rarr; Download Raw DNA Data</p>
+      <p><strong>MyHeritage:</strong> DNA &rarr; Manage DNA Kits &rarr; Download</p>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: Manual questionnaire -->
+  <div id="screen-questionnaire" class="screen hidden">
+    <div class="progress-bar"><div id="progress-fill"></div></div>
+    <p id="progress-label">Gene 1 of 7</p>
+    <div id="question-card"></div>
+    <div class="nav-buttons">
+      <button id="btn-prev" class="btn-secondary">&larr; Back</button>
+      <button id="btn-next" class="btn-primary">Next &rarr;</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: Results -->
+  <div id="screen-results" class="screen hidden">
+    <h2>Your Genetic Alcohol Risk Report</h2>
+    <div id="score-display">
+      <div id="score-number">--</div>
+      <div id="score-label">--</div>
+    </div>
+    <div id="gene-cards"></div>
+    <p id="summary-text"></p>
+    <div class="disclaimer">&#x26a0;&#xfe0f; This tool is for educational purposes only. It is not a medical diagnosis. Consult a healthcare provider before making any health decisions.</div>
+    <div class="action-buttons">
+      <button id="btn-copy" class="btn-secondary">&#x1f4cb; Copy Summary</button>
+      <button id="btn-email" class="btn-primary">&#x1f4e7; Email Myself</button>
+      <button id="btn-restart" class="btn-link">Start Over</button>
+    </div>
+  </div>
+
+  <script>
+    // -- GENE DATA --
+    const GENES = [
+      {
+        id: 'OPRM1', rsid: 'rs1799971', pathway: 'Reward',
+        question: 'Do you feel a strong rush of pleasure or euphoria when you drink alcohol?',
+        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs1799971". Look at the Genotype column.',
+        variants: {
+          'A;A': { risk: 0,  label: 'Low',      text: 'Standard opioid receptor function. Alcohol reward is typical.' },
+          'A;G': { risk: 10, label: 'Moderate', text: 'One copy of G allele. Slightly heightened alcohol reward response.' },
+          'G;G': { risk: 15, label: 'Elevated', text: 'Two G alleles. Stronger euphoric response to alcohol \u2014 higher dependence risk.' },
+        },
+        weight: 15
+      },
+      {
+        id: 'ADH1B', rsid: 'rs1229984', pathway: 'Metabolism',
+        question: 'Do you feel alcohol effects more slowly than most people, or need more drinks to feel the same effect?',
+        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs1229984". Look at the Genotype column.',
+        variants: {
+          'A;A': { risk: 20, label: 'High',     text: 'Slow alcohol metabolism. Alcohol stays in your system longer, increasing consumption and dependence risk.' },
+          'A;G': { risk: 10, label: 'Moderate', text: 'Intermediate metabolism speed.' },
+          'G;G': { risk: 0,  label: 'Low',      text: 'Fast metabolism. Alcohol clears quickly, reducing dependence risk.' },
+        },
+        weight: 20
+      },
+      {
+        id: 'ALDH2', rsid: 'rs671', pathway: 'Metabolism',
+        question: 'Do you flush red, feel nauseous, or get a fast heartbeat when drinking alcohol?',
+        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs671". Look at the Genotype column.',
+        variants: {
+          'G;G': { risk: 0,  label: 'Low',      text: 'Normal acetaldehyde metabolism. Standard alcohol tolerance.' },
+          'A;G': { risk: 15, label: 'Elevated', text: 'One deficient ALDH2 copy. Acetaldehyde builds up \u2014 flushing, nausea. Reduced dependence risk but higher cancer risk if you drink.' },
+          'A;A': { risk: 20, label: 'High',     text: 'Severely deficient ALDH2. Strong flushing reaction. Drinking carries significant health risks.' },
+        },
+        weight: 20
+      },
+      {
+        id: 'COMT', rsid: 'rs4680', pathway: 'Dopamine/Stress',
+        question: 'Do you tend to drink more when you are stressed, anxious, or under pressure?',
+        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs4680". Look at the Genotype column.',
+        variants: {
+          'G;G': { risk: 0,  label: 'Low',      text: 'Val/Val \u2014 fast dopamine clearance. Stable stress response, lower stress-drinking tendency.' },
+          'A;G': { risk: 5,  label: 'Low',      text: 'Val/Met \u2014 intermediate dopamine regulation.' },
+          'A;A': { risk: 10, label: 'Moderate', text: 'Met/Met \u2014 slower dopamine clearance. Higher prefrontal dopamine, greater stress sensitivity and stress-driven drinking risk.' },
+        },
+        weight: 10
+      },
+      {
+        id: 'GABRA2', rsid: 'rs279858', pathway: 'GABA/Anxiety',
+        question: 'Does alcohol make you feel significantly calmer or more relaxed than it seems to for other people?',
+        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs279858". Look at the Genotype column.',
+        variants: {
+          'G;G': { risk: 0,  label: 'Low',      text: 'Low-risk GABRA2 variant. Standard GABA receptor response to alcohol.' },
+          'A;G': { risk: 8,  label: 'Moderate', text: 'One risk allele. Slightly enhanced anxiety relief from alcohol.' },
+          'A;A': { risk: 15, label: 'Elevated', text: 'High-risk GABRA2 variant. Alcohol provides strong anxiety relief \u2014 significant dependence susceptibility.' },
+        },
+        weight: 15
+      },
+      {
+        id: 'DRD2', rsid: 'rs1800497', pathway: 'Dopamine Reward',
+        question: 'Do you find yourself thinking about or craving alcohol more than you think most people do?',
+        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs1800497". Look at the Genotype column.',
+        variants: {
+          'C;C': { risk: 0,  label: 'Low',      text: 'No Taq1A variant. Normal dopamine receptor density, standard reward sensitivity.' },
+          'C;T': { risk: 10, label: 'Moderate', text: 'One Taq1A allele. Reduced D2 receptor density, increased craving susceptibility.' },
+          'T;T': { risk: 15, label: 'Elevated', text: 'Two Taq1A alleles. Significantly reduced D2 receptors \u2014 strong craving and dependence risk.' },
+        },
+        weight: 15
+      },
+      {
+        id: 'SLC6A4', rsid: 'rs4795541', pathway: 'Serotonin/Stress',
+        question: 'Do you tend to drink more when you are feeling emotionally low, lonely, or going through difficult life events?',
+        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs4795541". Look at the Genotype column.',
+        variants: {
+          'ins;ins': { risk: 0,  label: 'Low',      text: 'L/L \u2014 long/long serotonin transporter. Resilient stress response, lower emotional drinking tendency.' },
+          'del;ins': { risk: 5,  label: 'Low',      text: 'L/S \u2014 intermediate serotonin regulation.' },
+          'del;del': { risk: 10, label: 'Moderate', text: 'S/S \u2014 short/short variant. Higher stress sensitivity and emotional drinking risk.' },
+        },
+        weight: 10
+      }
+    ];
+
+    // -- SCORING --
+    function computeScore(results) {
+      const MAX_POSSIBLE = GENES.reduce(function(sum, g) {
+        return sum + Math.max.apply(null, Object.values(g.variants).map(function(v) { return v.risk; }));
+      }, 0);
+
+      var raw = 0;
+      var details = [];
+
+      for (var i = 0; i < GENES.length; i++) {
+        var gene = GENES[i];
+        var variant = results[gene.id];
+        if (!variant || !gene.variants[variant]) {
+          details.push({ gene: gene, variant: 'Unknown', risk: 0, label: 'Unknown', text: 'Variant not found or not in database.' });
+          continue;
+        }
+        var v = gene.variants[variant];
+        raw += v.risk;
+        details.push({ gene: gene, variant: variant, risk: v.risk, label: v.label, text: v.text });
+      }
+
+      var score = Math.round((raw / MAX_POSSIBLE) * 100);
+      var label = score <= 25 ? 'Low' : score <= 50 ? 'Moderate' : score <= 75 ? 'Elevated' : 'High';
+      return { score: score, label: label, details: details };
+    }
+
+    // -- SCREEN MANAGEMENT --
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(function(s) {
+        s.classList.remove('active');
+        s.classList.add('hidden');
+      });
+      var el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    // -- 23andMe PARSER --
+    function parse23andMe(fileText) {
+      var rsidMap = {};
+      GENES.forEach(function(g) { rsidMap[g.rsid] = g.id; });
+
+      var results = {};
+      var lines = fileText.split('\n');
+
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i];
+        if (line.startsWith('#') || !line.trim()) continue;
+        var parts = line.split('\t');
+        if (parts.length < 4) continue;
+        var rsid = parts[0].trim();
+        var genotype = parts[3].trim();
+        if (rsidMap[rsid]) {
+          // Normalize: sort alleles alphabetically so A;G and G;A are treated the same
+          var alleles = genotype.split('').sort().join(';');
+          results[rsidMap[rsid]] = alleles;
+        }
+      }
+      return results;
+    }
+
+    // -- FILE UPLOAD --
+    document.getElementById('btn-upload').addEventListener('click', function() {
+      document.getElementById('file-input').click();
+    });
+
+    // Add guide toggle after upload button
+    document.getElementById('btn-upload').insertAdjacentHTML('afterend',
+      '<p class="tip-toggle" id="guide-toggle" style="margin-top:12px;" onclick="document.getElementById(\'upload-guide\').classList.toggle(\'hidden\')">&#x1f4d6; How to export my raw data &#x25be;</p>'
+    );
+
+    document.getElementById('file-input').addEventListener('change', function(e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        var results = parse23andMe(ev.target.result);
+        var found = Object.keys(results).length;
+        if (found === 0) {
+          alert('No matching gene variants found in this file. Please try manual mode or check that this is a 23andMe raw data file.');
+          return;
+        }
+        if (found < 4) {
+          if (!confirm('Only ' + found + ' of 7 genes were found in your file. Results may be incomplete. Continue anyway?')) return;
+        }
+        showResults(computeScore(results));
+      };
+      reader.readAsText(file);
+    });
+
+    // -- MANUAL QUESTIONNAIRE --
+    var currentGene = 0;
+    var manualAnswers = {};
+
+    function showQuestionnaire() {
+      showScreen('screen-questionnaire');
+      currentGene = 0;
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      var gene = GENES[currentGene];
+      var pct = ((currentGene + 1) / GENES.length) * 100;
+      document.getElementById('progress-fill').style.width = pct + '%';
+      document.getElementById('progress-label').textContent = 'Gene ' + (currentGene + 1) + ' of ' + GENES.length + ': ' + gene.id;
+
+      var card = document.getElementById('question-card');
+      var options = Object.entries(gene.variants)
+        .map(function(entry) {
+          var key = entry[0];
+          var val = entry[1];
+          var selected = manualAnswers[gene.id] === key ? ' selected' : '';
+          return '<button class="answer-btn' + selected + '" data-key="' + key + '">' + val.label + ' \u2014 ' + val.text.split('.')[0] + '</button>';
+        })
+        .join('');
+
+      card.innerHTML =
+        '<h3>' + gene.id + ' \u00b7 ' + gene.pathway + '</h3>' +
+        '<p class="question-text">' + gene.question + '</p>' +
+        '<div class="answer-options">' + options + '</div>' +
+        '<span class="tip-toggle" onclick="this.nextElementSibling.classList.toggle(\'hidden\')">&#x1f4a1; How to find this on 23andMe &#x25be;</span>' +
+        '<p class="tip-text hidden">' + gene.tip23 + '</p>';
+
+      card.querySelectorAll('.answer-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          card.querySelectorAll('.answer-btn').forEach(function(b) { b.classList.remove('selected'); });
+          btn.classList.add('selected');
+          manualAnswers[gene.id] = btn.dataset.key;
+        });
+      });
+
+      document.getElementById('btn-prev').style.visibility = currentGene === 0 ? 'hidden' : 'visible';
+      document.getElementById('btn-next').textContent = currentGene === GENES.length - 1 ? 'See Results \u2192' : 'Next \u2192';
+    }
+
+    document.getElementById('btn-manual').addEventListener('click', showQuestionnaire);
+
+    document.getElementById('btn-next').addEventListener('click', function() {
+      if (!manualAnswers[GENES[currentGene].id]) {
+        alert('Please select an answer before continuing.');
+        return;
+      }
+      if (currentGene < GENES.length - 1) {
+        currentGene++;
+        renderQuestion();
+      } else {
+        showResults(computeScore(manualAnswers));
+      }
+    });
+
+    document.getElementById('btn-prev').addEventListener('click', function() {
+      if (currentGene > 0) { currentGene--; renderQuestion(); }
+    });
+
+    // -- RESULTS --
+    function showResults(scoreData) {
+      var score = scoreData.score;
+      var label = scoreData.label;
+      var details = scoreData.details;
+      showScreen('screen-results');
+
+      var scoreEl = document.getElementById('score-number');
+      var labelEl = document.getElementById('score-label');
+      scoreEl.textContent = score;
+      scoreEl.className = 'score-' + label.toLowerCase();
+      labelEl.textContent = label + ' Risk';
+      labelEl.className = 'score-' + label.toLowerCase();
+
+      var cardsEl = document.getElementById('gene-cards');
+      cardsEl.innerHTML = details.map(function(d) {
+        return '<div class="gene-card risk-' + d.label.toLowerCase() + '">' +
+          '<div class="gene-header">' +
+            '<span class="gene-name">' + d.gene.id + '</span>' +
+            '<span class="gene-pathway">' + d.gene.pathway + '</span>' +
+            '<span class="risk-badge ' + d.label + '">' + d.label + '</span>' +
+          '</div>' +
+          '<div class="gene-variant">Variant: ' + d.variant + ' &nbsp;\u00b7&nbsp; ' + d.gene.rsid + '</div>' +
+          '<div class="gene-text">' + d.text + '</div>' +
+        '</div>';
+      }).join('');
+
+      var highRisk = details.filter(function(d) { return d.label === 'High' || d.label === 'Elevated'; });
+      var summaryEl = document.getElementById('summary-text');
+      var highGenes = highRisk.map(function(d) { return d.gene.id; }).join(', ');
+
+      if (score <= 25) {
+        summaryEl.textContent = 'Your genetic profile suggests a lower predisposition to alcohol-related risks. This does not mean alcohol is without risk \u2014 lifestyle and environment also play major roles.';
+      } else if (score <= 50) {
+        summaryEl.textContent = 'Your genetic profile shows moderate alcohol risk factors, particularly around ' + (highGenes || 'several pathways') + '. Moderate awareness of your drinking patterns is advised.';
+      } else if (score <= 75) {
+        summaryEl.textContent = 'Your profile shows elevated genetic risk for alcohol dependence or metabolism issues, especially from ' + highGenes + '. Consider discussing these results with a healthcare provider.';
+      } else {
+        summaryEl.textContent = 'Your genetic profile indicates high risk factors across multiple pathways (' + highGenes + '). This does not mean dependence is inevitable, but awareness and professional guidance are strongly recommended.';
+      }
+
+      window._lastResults = { score: score, label: label, details: details };
+    }
+
+    document.getElementById('btn-restart').addEventListener('click', function() {
+      Object.keys(manualAnswers).forEach(function(k) { delete manualAnswers[k]; });
+      currentGene = 0;
+      document.getElementById('file-input').value = '';
+      showScreen('screen-welcome');
+    });
+
+    // -- COPY & EMAIL --
+    function buildReportText(score, label, details) {
+      var lines = [
+        '=== ALCOHOL RISK GENE ASSESSMENT REPORT ===',
+        'Overall Risk: ' + label + ' (' + score + '/100)',
+        '',
+        'GENE BREAKDOWN:'
+      ];
+      details.forEach(function(d) {
+        lines.push('  ' + d.gene.id + ' (' + d.gene.pathway + '): ' + d.label + ' \u2014 Variant ' + d.variant);
+        lines.push('    ' + d.text);
+      });
+      lines.push('');
+      lines.push('---');
+      lines.push('DISCLAIMER: This report is for educational purposes only and is not a medical diagnosis.');
+      lines.push('Consult a healthcare provider before making any health decisions.');
+      lines.push('');
+      lines.push('Generated: ' + new Date().toLocaleDateString());
+      return lines.join('\n');
+    }
+
+    document.getElementById('btn-copy').addEventListener('click', function() {
+      var r = window._lastResults;
+      var text = buildReportText(r.score, r.label, r.details);
+      navigator.clipboard.writeText(text).then(function() {
+        var btn = document.getElementById('btn-copy');
+        btn.textContent = '\u2705 Copied!';
+        setTimeout(function() { btn.textContent = '\ud83d\udccb Copy Summary'; }, 2000);
+      }).catch(function() {
+        alert('Copy failed. Please manually select and copy the report.');
+      });
+    });
+
+    document.getElementById('btn-email').addEventListener('click', function() {
+      var r = window._lastResults;
+      var text = buildReportText(r.score, r.label, r.details);
+      var subject = encodeURIComponent('My Alcohol Risk Gene Report \u2014 ' + r.label + ' Risk (' + r.score + '/100)');
+      var body = encodeURIComponent(text);
+      window.location.href = 'mailto:?subject=' + subject + '&body=' + body;
+    });
+  </script>
+</body>
+</html>
