@@ -184,10 +184,19 @@
       color: #cbd5e1; padding: 12px 16px; border-radius: 8px;
       text-align: left; cursor: pointer; transition: all 0.2s; font-size: 0.95rem;
     }
-    .answer-btn:hover { border-color: #d97706; color: #fde68a; background: rgba(180, 83, 9, 0.1); }
+    .answer-btn:hover { border-color: #d97706; background: rgba(180, 83, 9, 0.1); }
+    .answer-btn:hover .geno-label { color: #fde68a; }
     .answer-btn.selected {
       border-color: #d97706; background: rgba(180, 83, 9, 0.2);
-      color: #fde68a; box-shadow: 0 0 0 1px rgba(217, 119, 6, 0.3);
+      box-shadow: 0 0 0 1px rgba(217, 119, 6, 0.3);
+    }
+    .answer-btn.selected .geno-label { color: #fde68a; }
+    .geno-label {
+      display: block; font-family: monospace; font-size: 1.05rem;
+      font-weight: 700; color: #e2e8f0; margin-bottom: 3px; letter-spacing: 0.05em;
+    }
+    .geno-desc {
+      display: block; font-size: 0.82rem; color: #94a3b8; line-height: 1.4;
     }
     .tip-toggle {
       color: #475569; font-size: 0.82rem; cursor: pointer;
@@ -346,78 +355,78 @@
     var GENES = [
       {
         id: 'OPRM1', rsid: 'rs1799971', pathway: 'Reward',
-        question: 'Do you feel a strong rush of pleasure or euphoria when you drink alcohol?',
-        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs1799971". Look at the Genotype column.',
+        question: 'What is your genotype for rs1799971 (OPRM1 \u2014 Opioid Receptor)?',
+        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs1799971" \u2192 note the Genotype column (e.g. AA, AG, or GG).',
         variants: {
-          'A;A': { risk: 0,  label: 'Low',      text: 'Standard opioid receptor function. Alcohol reward is typical.' },
-          'A;G': { risk: 10, label: 'Moderate', text: 'One copy of G allele. Slightly heightened alcohol reward response.' },
-          'G;G': { risk: 15, label: 'Elevated', text: 'Two G alleles. Stronger euphoric response to alcohol \u2014 higher dependence risk.' }
+          'A;A': { risk: 0,  label: 'Low',      genoDisplay: 'A / A', text: 'Standard opioid receptor function. Alcohol reward is typical.' },
+          'A;G': { risk: 10, label: 'Moderate', genoDisplay: 'A / G', text: 'One copy of G allele. Slightly heightened alcohol reward response.' },
+          'G;G': { risk: 15, label: 'Elevated', genoDisplay: 'G / G', text: 'Two G alleles. Stronger euphoric response to alcohol \u2014 higher dependence risk.' }
         },
         weight: 15
       },
       {
         id: 'ADH1B', rsid: 'rs1229984', pathway: 'Metabolism',
-        question: 'Do you feel alcohol effects more slowly than most people, or need more drinks to feel the same effect?',
-        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs1229984". Look at the Genotype column.',
+        question: 'What is your genotype for rs1229984 (ADH1B \u2014 Alcohol Dehydrogenase)?',
+        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs1229984" \u2192 note the Genotype column (e.g. AA, AG, or GG).',
         variants: {
-          'A;A': { risk: 20, label: 'High',     text: 'Slow alcohol metabolism. Alcohol stays in your system longer, increasing consumption and dependence risk.' },
-          'A;G': { risk: 10, label: 'Moderate', text: 'Intermediate metabolism speed.' },
-          'G;G': { risk: 0,  label: 'Low',      text: 'Fast metabolism. Alcohol clears quickly, reducing dependence risk.' }
+          'A;A': { risk: 20, label: 'High',     genoDisplay: 'A / A', text: 'Slow alcohol metabolism. Alcohol stays in your system longer, increasing consumption and dependence risk.' },
+          'A;G': { risk: 10, label: 'Moderate', genoDisplay: 'A / G', text: 'Intermediate metabolism speed.' },
+          'G;G': { risk: 0,  label: 'Low',      genoDisplay: 'G / G', text: 'Fast metabolism. Alcohol clears quickly, reducing dependence risk.' }
         },
         weight: 20
       },
       {
         id: 'ALDH2', rsid: 'rs671', pathway: 'Metabolism',
-        question: 'Do you flush red, feel nauseous, or get a fast heartbeat when drinking alcohol?',
-        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs671". Look at the Genotype column.',
+        question: 'What is your genotype for rs671 (ALDH2 \u2014 Aldehyde Dehydrogenase)?',
+        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs671" \u2192 note the Genotype column (e.g. GG, AG, or AA).',
         variants: {
-          'G;G': { risk: 0,  label: 'Low',      text: 'Normal acetaldehyde metabolism. Standard alcohol tolerance.' },
-          'A;G': { risk: 15, label: 'Elevated', text: 'One deficient ALDH2 copy. Acetaldehyde builds up \u2014 flushing, nausea. Reduced dependence risk but higher cancer risk if you drink.' },
-          'A;A': { risk: 20, label: 'High',     text: 'Severely deficient ALDH2. Strong flushing reaction. Drinking carries significant health risks.' }
+          'G;G': { risk: 0,  label: 'Low',      genoDisplay: 'G / G', text: 'Normal acetaldehyde metabolism. Standard alcohol tolerance.' },
+          'A;G': { risk: 15, label: 'Elevated', genoDisplay: 'A / G', text: 'One deficient ALDH2 copy. Acetaldehyde builds up \u2014 flushing, nausea. Reduced dependence risk but higher cancer risk if you drink.' },
+          'A;A': { risk: 20, label: 'High',     genoDisplay: 'A / A', text: 'Severely deficient ALDH2. Strong flushing reaction. Drinking carries significant health risks.' }
         },
         weight: 20
       },
       {
         id: 'COMT', rsid: 'rs4680', pathway: 'Dopamine/Stress',
-        question: 'Do you tend to drink more when you are stressed, anxious, or under pressure?',
-        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs4680". Look at the Genotype column.',
+        question: 'What is your genotype for rs4680 (COMT \u2014 Catechol-O-Methyltransferase)?',
+        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs4680" \u2192 note the Genotype column (e.g. GG, AG, or AA).',
         variants: {
-          'G;G': { risk: 0,  label: 'Low',      text: 'Val/Val \u2014 fast dopamine clearance. Stable stress response, lower stress-drinking tendency.' },
-          'A;G': { risk: 5,  label: 'Low',      text: 'Val/Met \u2014 intermediate dopamine regulation.' },
-          'A;A': { risk: 10, label: 'Moderate', text: 'Met/Met \u2014 slower dopamine clearance. Higher prefrontal dopamine, greater stress sensitivity and stress-driven drinking risk.' }
+          'G;G': { risk: 0,  label: 'Low',      genoDisplay: 'G / G (Val/Val)', text: 'Fast dopamine clearance. Stable stress response, lower stress-drinking tendency.' },
+          'A;G': { risk: 5,  label: 'Low',      genoDisplay: 'A / G (Val/Met)', text: 'Intermediate dopamine regulation.' },
+          'A;A': { risk: 10, label: 'Moderate', genoDisplay: 'A / A (Met/Met)', text: 'Slower dopamine clearance. Greater stress sensitivity and stress-driven drinking risk.' }
         },
         weight: 10
       },
       {
         id: 'GABRA2', rsid: 'rs279858', pathway: 'GABA/Anxiety',
-        question: 'Does alcohol make you feel significantly calmer or more relaxed than it seems to for other people?',
-        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs279858". Look at the Genotype column.',
+        question: 'What is your genotype for rs279858 (GABRA2 \u2014 GABA-A Receptor)?',
+        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs279858" \u2192 note the Genotype column (e.g. GG, AG, or AA).',
         variants: {
-          'G;G': { risk: 0,  label: 'Low',      text: 'Low-risk GABRA2 variant. Standard GABA receptor response to alcohol.' },
-          'A;G': { risk: 8,  label: 'Moderate', text: 'One risk allele. Slightly enhanced anxiety relief from alcohol.' },
-          'A;A': { risk: 15, label: 'Elevated', text: 'High-risk GABRA2 variant. Alcohol provides strong anxiety relief \u2014 significant dependence susceptibility.' }
+          'G;G': { risk: 0,  label: 'Low',      genoDisplay: 'G / G', text: 'Standard GABA receptor response to alcohol.' },
+          'A;G': { risk: 8,  label: 'Moderate', genoDisplay: 'A / G', text: 'One risk allele. Slightly enhanced anxiety relief from alcohol.' },
+          'A;A': { risk: 15, label: 'Elevated', genoDisplay: 'A / A', text: 'Alcohol provides strong anxiety relief \u2014 significant dependence susceptibility.' }
         },
         weight: 15
       },
       {
         id: 'DRD2', rsid: 'rs1800497', pathway: 'Dopamine Reward',
-        question: 'Do you find yourself thinking about or craving alcohol more than you think most people do?',
-        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs1800497". Look at the Genotype column.',
+        question: 'What is your genotype for rs1800497 (DRD2/ANKK1 \u2014 Dopamine Receptor D2)?',
+        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs1800497" \u2192 note the Genotype column (e.g. CC, CT, or TT).',
         variants: {
-          'C;C': { risk: 0,  label: 'Low',      text: 'No Taq1A variant. Normal dopamine receptor density, standard reward sensitivity.' },
-          'C;T': { risk: 10, label: 'Moderate', text: 'One Taq1A allele. Reduced D2 receptor density, increased craving susceptibility.' },
-          'T;T': { risk: 15, label: 'Elevated', text: 'Two Taq1A alleles. Significantly reduced D2 receptors \u2014 strong craving and dependence risk.' }
+          'C;C': { risk: 0,  label: 'Low',      genoDisplay: 'C / C (no Taq1A)', text: 'Normal dopamine receptor density, standard reward sensitivity.' },
+          'C;T': { risk: 10, label: 'Moderate', genoDisplay: 'C / T (Taq1A het)', text: 'Reduced D2 receptor density, increased craving susceptibility.' },
+          'T;T': { risk: 15, label: 'Elevated', genoDisplay: 'T / T (Taq1A hom)', text: 'Significantly reduced D2 receptors \u2014 strong craving and dependence risk.' }
         },
         weight: 15
       },
       {
         id: 'SLC6A4', rsid: 'rs4795541', pathway: 'Serotonin/Stress',
-        question: 'Do you tend to drink more when you are feeling emotionally low, lonely, or going through difficult life events?',
-        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs4795541". Look at the Genotype column.',
+        question: 'What is your genotype for rs4795541 (SLC6A4 \u2014 Serotonin Transporter)?',
+        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs4795541" \u2192 note the Genotype column (I = insertion/long, D = deletion/short).',
         variants: {
-          'ins;ins': { risk: 0,  label: 'Low',      text: 'L/L \u2014 long/long serotonin transporter. Resilient stress response, lower emotional drinking tendency.' },
-          'del;ins': { risk: 5,  label: 'Low',      text: 'L/S \u2014 intermediate serotonin regulation.' },
-          'del;del': { risk: 10, label: 'Moderate', text: 'S/S \u2014 short/short variant. Higher stress sensitivity and emotional drinking risk.' }
+          'ins;ins': { risk: 0,  label: 'Low',      genoDisplay: 'I / I (Long/Long)', text: 'Resilient stress response, lower emotional drinking tendency.' },
+          'del;ins': { risk: 5,  label: 'Low',      genoDisplay: 'I / D (Long/Short)', text: 'Intermediate serotonin regulation.' },
+          'del;del': { risk: 10, label: 'Moderate', genoDisplay: 'D / D (Short/Short)', text: 'Higher stress sensitivity and emotional drinking risk.' }
         },
         weight: 10
       }
@@ -546,7 +555,9 @@
         var val = entry[1];
         var selected = manualAnswers[gene.id] === key ? ' selected' : '';
         return '<button class="answer-btn' + selected + '" data-key="' + key + '">' +
-          val.label + ' \u2014 ' + val.text.split('.')[0] + '</button>';
+          '<span class="geno-label">' + val.genoDisplay + '</span>' +
+          '<span class="geno-desc">' + val.text.split('.')[0] + '</span>' +
+          '</button>';
       }).join('');
 
       card.innerHTML =
