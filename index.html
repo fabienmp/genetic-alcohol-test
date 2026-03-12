@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Alcohol Risk Gene Assessment</title>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -196,7 +197,7 @@
       font-weight: 700; color: #e2e8f0; margin-bottom: 3px; letter-spacing: 0.05em;
     }
     .geno-desc {
-      display: block; font-size: 0.82rem; color: #94a3b8; line-height: 1.4;
+      display: block; font-size: 0.82rem; color: #94a3b8; line-height: 1.55; margin-top: 2px;
     }
     .input-hint {
       font-size: 0.85rem; line-height: 1.5;
@@ -280,6 +281,36 @@
       margin-bottom: 1.5rem; line-height: 1.55;
       border: 1px solid rgba(51, 65, 85, 0.3);
     }
+    /* ── Medication section ─────────────────────────────────────────────── */
+    #medication-section {
+      margin-bottom: 1.5rem;
+    }
+    .med-section-title {
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: #64748b; margin-bottom: 10px;
+    }
+    .med-card {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(51, 65, 85, 0.5);
+      border-radius: 12px; padding: 16px; margin-bottom: 10px;
+      border-left: 4px solid #334155;
+      backdrop-filter: blur(4px);
+    }
+    .med-card.candidate    { border-left-color: #4ade80; }
+    .med-card.possible     { border-left-color: #facc15; }
+    .med-card.not-indicated { border-left-color: #475569; }
+    .med-card.caution      { border-left-color: #f87171; }
+    .med-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px; }
+    .med-name { font-weight: 700; font-size: 0.95rem; color: #f1f5f9; }
+    .med-brand { font-size: 0.75rem; color: #64748b; }
+    .med-badge { font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 99px; }
+    .med-badge.candidate    { background: rgba(20,83,45,0.7);  color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
+    .med-badge.possible     { background: rgba(113,63,18,0.7); color: #facc15; border: 1px solid rgba(250,204,21,0.3); }
+    .med-badge.not-indicated { background: rgba(30,41,59,0.7);  color: #64748b; border: 1px solid rgba(71,85,105,0.5); }
+    .med-badge.caution      { background: rgba(127,29,29,0.7); color: #f87171; border: 1px solid rgba(248,113,113,0.3); }
+    .med-mechanism { font-size: 0.78rem; color: #64748b; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .med-text { font-size: 0.88rem; color: #cbd5e1; line-height: 1.55; }
+
     .action-buttons {
       display: flex; flex-direction: column;
       align-items: center; gap: 10px; width: 100%;
@@ -315,9 +346,9 @@
         </span>
         <div id="upload-guide" class="collapsible hidden">
           <h3>Exporting your raw DNA data</h3>
-          <p><strong>23andMe:</strong> Account &rarr; Settings &rarr; 23andMe Data &rarr; Download Raw Data &rarr; select &ldquo;All DNA Data&rdquo;</p>
-          <p><strong>AncestryDNA:</strong> DNA &rarr; Settings &rarr; Download Raw DNA Data &rarr; Confirm identity</p>
-          <p><strong>MyHeritage:</strong> DNA &rarr; Manage DNA Kits &rarr; Actions &rarr; Download Raw DNA Data</p>
+          <p><strong>23andMe:</strong> <a href="https://you.23andme.com/tools/data/" target="_blank" rel="noopener" style="color:#f59e0b;">Browse Raw Data &rarr;</a> &nbsp;Account &rarr; Settings &rarr; 23andMe Data &rarr; Download Raw Data &rarr; select &ldquo;All DNA Data&rdquo;</p>
+          <p><strong>AncestryDNA:</strong> <a href="https://www.ancestry.com/dna/settings" target="_blank" rel="noopener" style="color:#f59e0b;">DNA Settings &rarr;</a> &nbsp;DNA &rarr; Settings &rarr; Download Raw DNA Data &rarr; Confirm identity</p>
+          <p><strong>MyHeritage:</strong> <a href="https://www.myheritage.com/dna" target="_blank" rel="noopener" style="color:#f59e0b;">MyHeritage DNA &rarr;</a> &nbsp;DNA &rarr; Manage DNA Kits &rarr; Actions &rarr; Download Raw DNA Data</p>
           <p style="margin-top:10px; color:#64748b; font-size:0.82rem;">&#x26a0;&#xfe0f; AncestryDNA format is best-effort. If results look wrong, use manual mode instead.</p>
         </div>
         <button id="btn-manual" class="btn-secondary">&#x270f;&#xfe0f; Answer Questions Manually</button>
@@ -345,6 +376,7 @@
       </div>
       <div id="gene-cards"></div>
       <p id="summary-text"></p>
+      <div id="medication-section"></div>
       <div class="disclaimer">
         &#x26a0;&#xfe0f; <strong>Educational purposes only.</strong> This is not a medical diagnosis.
         Genetics is one factor among many &mdash; lifestyle, environment, and history all matter.
@@ -365,72 +397,72 @@
       {
         id: 'OPRM1', rsid: 'rs1799971', pathway: 'Reward',
         question: 'What is your genotype for rs1799971 (OPRM1 \u2014 Opioid Receptor)?',
-        inputHint: '23andMe shows two letters, e.g. \u201cAA\u201d, \u201cAG\u201d, or \u201cGG\u201d. Note: some platforms report the complement strand \u2014 T/T\u00a0=\u00a0A/A and C/C\u00a0=\u00a0G/G.',
-        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs1799971" \u2192 note the Genotype column (e.g. AA, AG, or GG).',
+        inputHint: 'Your result will be \u201cAA\u201d, \u201cAG\u201d, or \u201cGG\u201d. Note: some platforms report the complement strand \u2014 T/T\u00a0=\u00a0A/A and C/C\u00a0=\u00a0G/G.',
+        tip23: '<a href="https://you.23andme.com/tools/data/" target="_blank" rel="noopener" style="color:#f59e0b;">Open 23andMe Raw Data \u2192</a> &nbsp;Search \u201crs1799971\u201d \u2192 note the Genotype column (e.g. AA, AG, or GG).',
         variants: {
-          'A;A': { risk: 0,  label: 'Low',      genoDisplay: 'A / A', text: 'Standard opioid receptor function. Alcohol reward is typical.' },
-          'A;G': { risk: 10, label: 'Moderate', genoDisplay: 'A / G', text: 'One copy of G allele. Slightly heightened alcohol reward response.' },
-          'G;G': { risk: 15, label: 'Elevated', genoDisplay: 'G / G', text: 'Two G alleles. Stronger euphoric response to alcohol \u2014 higher dependence risk.' }
+          'A;A': { risk: 0,  label: 'Low',      genoDisplay: 'A / A', text: 'Standard \u03bc-opioid receptor sensitivity. Alcohol triggers a normal endorphin release \u2014 pleasure response is typical and not amplified.' },
+          'A;G': { risk: 10, label: 'Moderate', genoDisplay: 'A / G', text: 'One G allele (Asn40Asp variant). The receptor binds \u03b2-endorphin more strongly, producing a slightly heightened dopamine surge in the reward pathway when drinking.' },
+          'G;G': { risk: 15, label: 'Elevated', genoDisplay: 'G / G', text: 'Two G alleles. Strongly enhanced \u03bc-opioid receptor affinity amplifies the endorphin\u2192dopamine reward signal from alcohol, creating a more intense euphoric response and higher dependence risk.' }
         },
         weight: 15
       },
       {
         id: 'ADH1B', rsid: 'rs1229984', pathway: 'Metabolism',
         question: 'What is your genotype for rs1229984 (ADH1B \u2014 Alcohol Dehydrogenase)?',
-        inputHint: '23andMe shows two letters, e.g. \u201cAA\u201d, \u201cAG\u201d, or \u201cGG\u201d. Note: some platforms report the complement strand \u2014 T/T\u00a0=\u00a0A/A and C/C\u00a0=\u00a0G/G.',
-        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs1229984" \u2192 note the Genotype column (e.g. AA, AG, or GG).',
+        inputHint: 'Your result will be \u201cAA\u201d, \u201cAG\u201d, or \u201cGG\u201d. Note: some platforms report the complement strand \u2014 T/T\u00a0=\u00a0A/A and C/C\u00a0=\u00a0G/G.',
+        tip23: '<a href="https://you.23andme.com/tools/data/" target="_blank" rel="noopener" style="color:#f59e0b;">Open 23andMe Raw Data \u2192</a> &nbsp;Search \u201crs1229984\u201d \u2192 note the Genotype column (e.g. AA, AG, or GG).',
         variants: {
-          'A;A': { risk: 20, label: 'High',     genoDisplay: 'A / A', text: 'Slow alcohol metabolism. Alcohol stays in your system longer, increasing consumption and dependence risk.' },
-          'A;G': { risk: 10, label: 'Moderate', genoDisplay: 'A / G', text: 'Intermediate metabolism speed.' },
-          'G;G': { risk: 0,  label: 'Low',      genoDisplay: 'G / G', text: 'Fast metabolism. Alcohol clears quickly, reducing dependence risk.' }
+          'A;A': { risk: 20, label: 'High',     genoDisplay: 'A / A', text: 'Slow ADH1B enzyme activity. Alcohol (ethanol) is converted to acetaldehyde slowly, so it lingers in the bloodstream longer, prolonging intoxication and increasing the risk of heavy use and dependence.' },
+          'A;G': { risk: 10, label: 'Moderate', genoDisplay: 'A / G', text: 'Intermediate ADH1B activity. Alcohol is metabolized at a moderate rate \u2014 neither fast enough to strongly deter drinking nor slow enough to significantly prolong intoxication.' },
+          'G;G': { risk: 0,  label: 'Low',      genoDisplay: 'G / G', text: 'Fast ADH1B enzyme activity (Arg48His variant). Alcohol is rapidly broken down into acetaldehyde, limiting intoxication duration. This acts as a natural deterrent to heavy drinking.' }
         },
         weight: 20
       },
       {
         id: 'ALDH2', rsid: 'rs671', pathway: 'Metabolism',
         question: 'What is your genotype for rs671 (ALDH2 \u2014 Aldehyde Dehydrogenase)?',
-        inputHint: '23andMe shows two letters, e.g. \u201cGG\u201d, \u201cAG\u201d, or \u201cAA\u201d \u2014 pick the matching option below.',
-        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs671" \u2192 note the Genotype column (e.g. GG, AG, or AA).',
+        inputHint: 'Your result will be \u201cGG\u201d, \u201cAG\u201d, or \u201cAA\u201d. Note: some platforms report the complement strand \u2014 C/C\u00a0=\u00a0G/G and T/T\u00a0=\u00a0A/A.',
+        tip23: '<a href="https://you.23andme.com/tools/data/" target="_blank" rel="noopener" style="color:#f59e0b;">Open 23andMe Raw Data \u2192</a> &nbsp;Search \u201crs671\u201d \u2192 note the Genotype column (e.g. GG, AG, or AA).',
         variants: {
-          'G;G': { risk: 0,  label: 'Low',      genoDisplay: 'G / G', text: 'Normal acetaldehyde metabolism. Standard alcohol tolerance.' },
-          'A;G': { risk: 15, label: 'Elevated', genoDisplay: 'A / G', text: 'One deficient ALDH2 copy. Acetaldehyde builds up \u2014 flushing, nausea. Reduced dependence risk but higher cancer risk if you drink.' },
-          'A;A': { risk: 20, label: 'High',     genoDisplay: 'A / A', text: 'Severely deficient ALDH2. Strong flushing reaction. Drinking carries significant health risks.' }
+          'G;G': { risk: 0,  label: 'Low',      genoDisplay: 'G / G', text: 'Normal ALDH2 enzyme function. Acetaldehyde (the toxic byproduct of alcohol) is efficiently cleared from the body, producing standard alcohol tolerance.' },
+          'A;G': { risk: 15, label: 'Elevated', genoDisplay: 'A / G', text: 'One inactive ALDH2 copy. Acetaldehyde accumulates in the blood, causing flushing, nausea, and rapid heartbeat. Paradoxically lowers dependence risk, but if you do drink, acetaldehyde buildup significantly increases cancer risk (especially esophageal).' },
+          'A;A': { risk: 20, label: 'High',     genoDisplay: 'A / A', text: 'Severely deficient ALDH2 (both copies inactive). Even small amounts of alcohol cause intense acetaldehyde poisoning \u2014 flushing, vomiting, and heart palpitations. Drinking carries serious health risks including elevated cancer risk.' }
         },
         weight: 20
       },
       {
         id: 'COMT', rsid: 'rs4680', pathway: 'Dopamine/Stress',
         question: 'What is your genotype for rs4680 (COMT \u2014 Catechol-O-Methyltransferase)?',
-        inputHint: '23andMe shows two letters, e.g. \u201cGG\u201d, \u201cAG\u201d, or \u201cAA\u201d \u2014 pick the matching option below.',
-        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs4680" \u2192 note the Genotype column (e.g. GG, AG, or AA).',
+        inputHint: 'Your result will be \u201cGG\u201d, \u201cAG\u201d, or \u201cAA\u201d. Note: some platforms report the complement strand \u2014 C/C\u00a0=\u00a0G/G and T/T\u00a0=\u00a0A/A.',
+        tip23: '<a href="https://you.23andme.com/tools/data/" target="_blank" rel="noopener" style="color:#f59e0b;">Open 23andMe Raw Data \u2192</a> &nbsp;Search \u201crs4680\u201d \u2192 note the Genotype column (e.g. GG, AG, or AA).',
         variants: {
-          'G;G': { risk: 0,  label: 'Low',      genoDisplay: 'G / G (Val/Val)', text: 'Fast dopamine clearance. Stable stress response, lower stress-drinking tendency.' },
-          'A;G': { risk: 5,  label: 'Low',      genoDisplay: 'A / G (Val/Met)', text: 'Intermediate dopamine regulation.' },
-          'A;A': { risk: 10, label: 'Moderate', genoDisplay: 'A / A (Met/Met)', text: 'Slower dopamine clearance. Greater stress sensitivity and stress-driven drinking risk.' }
+          'G;G': { risk: 0,  label: 'Low',      genoDisplay: 'G / G (Val/Val)', text: 'High COMT enzyme activity. Dopamine is cleared quickly from the prefrontal cortex, producing a stable, less reactive stress response. Lower tendency to use alcohol as a stress coping mechanism.' },
+          'A;G': { risk: 5,  label: 'Low',      genoDisplay: 'A / G (Val/Met)', text: 'Intermediate COMT activity. Moderate dopamine regulation in the prefrontal cortex \u2014 balanced stress reactivity and mild tendency toward stress-driven drinking.' },
+          'A;A': { risk: 10, label: 'Moderate', genoDisplay: 'A / A (Met/Met)', text: 'Low COMT enzyme activity. Dopamine accumulates in the prefrontal cortex under stress, heightening emotional reactivity. Greater tendency to use alcohol to relieve anxiety or emotional discomfort.' }
         },
         weight: 10
       },
       {
         id: 'GABRA2', rsid: 'rs279858', pathway: 'GABA/Anxiety',
         question: 'What is your genotype for rs279858 (GABRA2 \u2014 GABA-A Receptor)?',
-        inputHint: '23andMe shows two letters, e.g. \u201cGG\u201d, \u201cAG\u201d, or \u201cAA\u201d \u2014 pick the matching option below.',
-        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs279858" \u2192 note the Genotype column (e.g. GG, AG, or AA).',
+        inputHint: 'Your result will be \u201cGG\u201d, \u201cAG\u201d, or \u201cAA\u201d. Note: some platforms report the complement strand \u2014 C/C\u00a0=\u00a0G/G and T/T\u00a0=\u00a0A/A.',
+        tip23: '<a href="https://you.23andme.com/tools/data/" target="_blank" rel="noopener" style="color:#f59e0b;">Open 23andMe Raw Data \u2192</a> &nbsp;Search \u201crs279858\u201d \u2192 note the Genotype column (e.g. GG, AG, or AA).',
         variants: {
-          'G;G': { risk: 0,  label: 'Low',      genoDisplay: 'G / G', text: 'Standard GABA receptor response to alcohol.' },
-          'A;G': { risk: 8,  label: 'Moderate', genoDisplay: 'A / G', text: 'One risk allele. Slightly enhanced anxiety relief from alcohol.' },
-          'A;A': { risk: 15, label: 'Elevated', genoDisplay: 'A / A', text: 'Alcohol provides strong anxiety relief \u2014 significant dependence susceptibility.' }
+          'G;G': { risk: 0,  label: 'Low',      genoDisplay: 'G / G', text: 'Standard GABA-A receptor sensitivity. Alcohol\u2019s calming effect (via GABA potentiation) is typical \u2014 not unusually effective at relieving anxiety.' },
+          'A;G': { risk: 8,  label: 'Moderate', genoDisplay: 'A / G', text: 'One risk allele. Slightly more sensitive GABA-A receptors. Alcohol produces a noticeably stronger calming effect, which can reinforce drinking as an anxiety relief strategy.' },
+          'A;A': { risk: 15, label: 'Elevated', genoDisplay: 'A / A', text: 'High-risk GABRA2 variant. Significantly enhanced GABA-A receptor response to alcohol. Alcohol acts as a powerful anxiolytic for this genotype, making the relief from anxiety or tension especially pronounced and reinforcing \u2014 a major driver of dependence susceptibility.' }
         },
         weight: 15
       },
       {
         id: 'DRD2', rsid: 'rs1800497', pathway: 'Dopamine Reward',
         question: 'What is your genotype for rs1800497 (DRD2/ANKK1 \u2014 Dopamine Receptor D2)?',
-        inputHint: '23andMe shows \u201cCC\u201d, \u201cCT\u201d, or \u201cTT\u201d. Complement strand: G/G\u00a0=\u00a0C/C and A/A\u00a0=\u00a0T/T \u2014 all handled automatically.',
-        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs1800497" \u2192 note the Genotype column (e.g. CC, CT, or TT).',
+        inputHint: 'Your result will be \u201cCC\u201d, \u201cCT\u201d, or \u201cTT\u201d. Note: some platforms report the complement strand \u2014 G/G\u00a0=\u00a0C/C and A/A\u00a0=\u00a0T/T.',
+        tip23: '<a href="https://you.23andme.com/tools/data/" target="_blank" rel="noopener" style="color:#f59e0b;">Open 23andMe Raw Data \u2192</a> &nbsp;Search \u201crs1800497\u201d \u2192 note the Genotype column (e.g. CC, CT, or TT).',
         variants: {
-          'C;C': { risk: 0,  label: 'Low',      genoDisplay: 'C / C (no Taq1A)', text: 'Normal dopamine receptor density, standard reward sensitivity.' },
-          'C;T': { risk: 10, label: 'Moderate', genoDisplay: 'C / T (Taq1A het)', text: 'Reduced D2 receptor density, increased craving susceptibility.' },
-          'T;T': { risk: 15, label: 'Elevated', genoDisplay: 'T / T (Taq1A hom)', text: 'Significantly reduced D2 receptors \u2014 strong craving and dependence risk.' }
+          'C;C': { risk: 0,  label: 'Low',      genoDisplay: 'C / C (no Taq1A)', text: 'Normal D2 dopamine receptor density in the striatum. The brain\u2019s reward circuit responds typically to alcohol \u2014 standard pleasure and craving levels.' },
+          'C;T': { risk: 10, label: 'Moderate', genoDisplay: 'C / T (Taq1A het)', text: 'One Taq1A allele. Reduced D2 receptor density means the reward system is less easily satisfied, leading to stronger cravings and a tendency to drink more to achieve the same dopamine effect.' },
+          'T;T': { risk: 15, label: 'Elevated', genoDisplay: 'T / T (Taq1A hom)', text: 'Two Taq1A alleles. Significantly fewer D2 receptors in the reward pathway. The brain\u2019s dopamine system is chronically under-stimulated, producing strong cravings and a compulsive drive to seek the dopamine hit that alcohol provides.' }
         },
         weight: 15
       },
@@ -578,7 +610,7 @@
         var selected = manualAnswers[gene.id] === key ? ' selected' : '';
         return '<button class="answer-btn' + selected + '" data-key="' + key + '">' +
           '<span class="geno-label">' + val.genoDisplay + '</span>' +
-          '<span class="geno-desc">' + val.text.split('.')[0] + '</span>' +
+          '<span class="geno-desc">' + val.text + '</span>' +
           '</button>';
       }).join('');
 
@@ -649,7 +681,7 @@
             '<span class="gene-pathway">' + d.gene.pathway + '</span>' +
             '<span class="risk-badge ' + d.label + '">' + d.label + '</span>' +
           '</div>' +
-          '<div class="gene-variant">Variant: ' + d.variant + ' &nbsp;\u00b7&nbsp; ' + d.gene.rsid + '</div>' +
+          '<div class="gene-variant">Variant: ' + d.variant.replace(/;/g, '/') + ' &nbsp;\u00b7&nbsp; ' + d.gene.rsid + '</div>' +
           '<div class="gene-text">' + d.text + '</div>' +
         '</div>';
       }).join('');
@@ -668,7 +700,76 @@
         summaryEl.textContent = 'Your genetic profile indicates high risk factors across multiple pathways (' + highGenes + '). This does not mean dependence is inevitable, but awareness and professional guidance are strongly recommended.';
       }
 
+      // Medication candidacy
+      renderMedications(details);
+
       window._lastResults = { score: score, label: label, details: details };
+    }
+
+    function renderMedications(details) {
+      var byGene = {};
+      details.forEach(function(d) { byGene[d.gene.id] = d; });
+
+      var oprm1  = byGene['OPRM1']  ? byGene['OPRM1'].variant  : null;
+      var aldh2  = byGene['ALDH2']  ? byGene['ALDH2'].variant  : null;
+      var gabra2 = byGene['GABRA2'] ? byGene['GABRA2'].variant : null;
+
+      var meds = [];
+
+      // ── Naltrexone / Vivitrol ──────────────────────────────────────────
+      var nalClass, nalBadge, nalText;
+      if (oprm1 === 'G;G') {
+        nalClass = 'candidate'; nalBadge = 'Strong Candidate';
+        nalText = 'Your OPRM1 G/G genotype (Asn40Asp) is the strongest genetic predictor of naltrexone response. Multiple large clinical trials (COMBINE, PREDICT) show that G allele carriers experience significantly greater craving reduction and lower relapse rates on naltrexone than non-carriers. Discuss this with your doctor — your genetics make you an especially good candidate.';
+      } else if (oprm1 === 'A;G') {
+        nalClass = 'candidate'; nalBadge = 'Good Candidate';
+        nalText = 'Your OPRM1 A/G genotype carries one G allele (Asn40Asp), which is associated with above-average response to naltrexone. Clinical evidence suggests you are likely to benefit from naltrexone-based treatment if alcohol use is a concern.';
+      } else {
+        nalClass = 'possible'; nalBadge = 'May Still Benefit';
+        nalText = 'Your OPRM1 A/A genotype is the common variant without enhanced naltrexone sensitivity. Naltrexone can still be effective \u2014 response is just not predicted to be amplified by your genetics. Your doctor may consider other first-line options or still trial naltrexone.';
+      }
+      meds.push({ name: 'Naltrexone', brand: 'ReVia (oral) \u00b7 Vivitrol (monthly injection)', mechanism: 'Opioid receptor antagonist \u2014 blocks alcohol\u2019s euphoric reward signal', cls: nalClass, badge: nalBadge, text: nalText });
+
+      // ── Acamprosate ───────────────────────────────────────────────────
+      var acaClass, acaBadge, acaText;
+      if (gabra2 === 'A;A') {
+        acaClass = 'candidate'; acaBadge = 'Good Candidate';
+        acaText = 'Your GABRA2 A/A genotype indicates heightened GABA receptor sensitivity to alcohol. Acamprosate works by restoring the GABA/glutamate balance disrupted by chronic alcohol use. People with strong GABA-mediated alcohol responses like yours often respond well to acamprosate for maintaining abstinence.';
+      } else if (gabra2 === 'A;G') {
+        acaClass = 'possible'; acaBadge = 'Possible Candidate';
+        acaText = 'Your GABRA2 A/G genotype shows moderate GABA sensitivity. Acamprosate may be beneficial, particularly if anxiety and tension relief are key drivers of your drinking.';
+      } else {
+        acaClass = 'not-indicated'; acaBadge = 'Lower Priority';
+        acaText = 'Your GABRA2 G/G genotype suggests standard GABA receptor response to alcohol. Acamprosate targets GABA/glutamate imbalance \u2014 its benefit is less predicted by your genetics, though it remains a possible option your doctor might consider.';
+      }
+      meds.push({ name: 'Acamprosate', brand: 'Campral', mechanism: 'GABA/glutamate modulator \u2014 reduces withdrawal and craving', cls: acaClass, badge: acaBadge, text: acaText });
+
+      // ── Disulfiram ────────────────────────────────────────────────────
+      var disClass, disBadge, disText;
+      if (aldh2 === 'A;A' || aldh2 === 'A;G') {
+        disClass = 'caution'; disBadge = 'Use With Caution / Avoid';
+        disText = 'Your ALDH2 variant already causes acetaldehyde to accumulate when you drink. Disulfiram works by further blocking ALDH2 to create an aversive reaction \u2014 but since your ALDH2 is already impaired, the reaction could be dangerously severe. Most physicians will avoid disulfiram for ALDH2-deficient individuals. Discuss this explicitly with your doctor.';
+      } else {
+        disClass = 'possible'; disBadge = 'Standard Candidate';
+        disText = 'Your ALDH2 G/G genotype means normal acetaldehyde metabolism. Disulfiram works by blocking ALDH2 to cause an unpleasant reaction if you drink, acting as a deterrent. It is a viable option if you and your doctor decide aversion therapy is appropriate.';
+      }
+      meds.push({ name: 'Disulfiram', brand: 'Antabuse', mechanism: 'ALDH2 inhibitor \u2014 causes aversive reaction to alcohol', cls: disClass, badge: disBadge, text: disText });
+
+      var html = '<p class="med-section-title">&#x1f48a; Medication Candidacy (based on your genetics)</p>';
+      meds.forEach(function(m) {
+        html +=
+          '<div class="med-card ' + m.cls + '">' +
+            '<div class="med-header">' +
+              '<span class="med-name">' + m.name + '</span>' +
+              '<span class="med-brand">' + m.brand + '</span>' +
+              '<span class="med-badge ' + m.cls + '">' + m.badge + '</span>' +
+            '</div>' +
+            '<div class="med-mechanism">' + m.mechanism + '</div>' +
+            '<div class="med-text">' + m.text + '</div>' +
+          '</div>';
+      });
+
+      document.getElementById('medication-section').innerHTML = html;
     }
 
     document.getElementById('btn-restart').addEventListener('click', function() {
@@ -688,9 +789,23 @@
         'GENE BREAKDOWN:'
       ];
       details.forEach(function(d) {
-        lines.push('  ' + d.gene.id + ' (' + d.gene.pathway + '): ' + d.label + ' \u2014 Variant ' + d.variant);
+        lines.push('  ' + d.gene.id + ' (' + d.gene.pathway + '): ' + d.label + ' \u2014 Variant ' + d.variant.replace(/;/g, '/'));
         lines.push('    ' + d.text);
       });
+
+      // Medication section
+      var byGene = {};
+      details.forEach(function(d) { byGene[d.gene.id] = d; });
+      var oprm1  = byGene['OPRM1']  ? byGene['OPRM1'].variant  : null;
+      var aldh2  = byGene['ALDH2']  ? byGene['ALDH2'].variant  : null;
+      var gabra2 = byGene['GABRA2'] ? byGene['GABRA2'].variant : null;
+
+      lines.push('');
+      lines.push('MEDICATION CANDIDACY:');
+      lines.push('  Naltrexone/Vivitrol: ' + (oprm1 === 'G;G' ? 'Strong Candidate (OPRM1 G/G)' : oprm1 === 'A;G' ? 'Good Candidate (OPRM1 A/G)' : 'May still benefit (OPRM1 A/A)'));
+      lines.push('  Acamprosate: ' + (gabra2 === 'A;A' ? 'Good Candidate (GABRA2 A/A)' : gabra2 === 'A;G' ? 'Possible Candidate (GABRA2 A/G)' : 'Lower Priority (GABRA2 G/G)'));
+      lines.push('  Disulfiram: ' + ((aldh2 === 'A;A' || aldh2 === 'A;G') ? 'Use With Caution / Avoid (ALDH2 deficiency)' : 'Standard Candidate (ALDH2 G/G)'));
+
       lines.push('');
       lines.push('---');
       lines.push('DISCLAIMER: This report is for educational purposes only and is not a medical diagnosis.');
@@ -713,14 +828,91 @@
       });
     });
 
+    // ── EMAILJS CONFIG — fill these in after signing up at emailjs.com ──────
+    var EMAILJS_PUBLIC_KEY  = '';   // Account → API Keys
+    var EMAILJS_SERVICE_ID  = '';   // Email Services → your service ID
+    var EMAILJS_TEMPLATE_ID = '';   // Email Templates → your template ID
+    // Template must have variables: {{to_email}}, {{subject}}, {{message}}
+    // ────────────────────────────────────────────────────────────────────────
+
+    if (EMAILJS_PUBLIC_KEY) {
+      emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+    }
+
     document.getElementById('btn-email').addEventListener('click', function() {
       if (!window._lastResults) return;
-      var r = window._lastResults;
-      var text = buildReportText(r.score, r.label, r.details);
-      var subject = encodeURIComponent('My Alcohol Risk Gene Report \u2014 ' + r.label + ' Risk (' + r.score + '/100)');
-      var body = encodeURIComponent(text);
-      window.location.href = 'mailto:?subject=' + subject + '&body=' + body;
+      if (!EMAILJS_PUBLIC_KEY || !EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID) {
+        showEmailSetupNotice();
+        return;
+      }
+      showEmailModal();
     });
+
+    function showEmailModal() {
+      var existing = document.getElementById('email-send-modal');
+      if (existing) existing.remove();
+      var modal = document.createElement('div');
+      modal.id = 'email-send-modal';
+      modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;';
+      modal.innerHTML =
+        '<div style="background:#1e293b;border:1px solid #334155;border-radius:14px;padding:28px;max-width:480px;width:100%;">' +
+          '<h3 style="color:#f1f5f9;margin-bottom:8px;font-size:1.1rem;">&#x1f4e7; Send Report to Your Email</h3>' +
+          '<p style="color:#64748b;font-size:0.85rem;margin-bottom:16px;">Your data is never stored. The report is sent directly from your browser.</p>' +
+          '<input id="email-to-input" type="email" placeholder="your@email.com" style="width:100%;background:#0f172a;border:1px solid #334155;border-radius:8px;color:#e2e8f0;font-size:0.95rem;padding:12px 14px;outline:none;margin-bottom:12px;" />' +
+          '<div id="email-status" style="min-height:20px;font-size:0.85rem;margin-bottom:12px;"></div>' +
+          '<div style="display:flex;gap:10px;">' +
+            '<button id="email-send-btn" style="flex:1;background:linear-gradient(135deg,#d97706,#b45309);color:white;border:none;padding:12px;border-radius:8px;cursor:pointer;font-size:0.95rem;font-weight:600;">Send Report</button>' +
+            '<button onclick="document.getElementById(\'email-send-modal\').remove();" style="background:#0f172a;color:#94a3b8;border:1px solid #334155;padding:12px 18px;border-radius:8px;cursor:pointer;font-size:0.95rem;">Cancel</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(modal);
+      modal.addEventListener('click', function(e) { if (e.target === modal) modal.remove(); });
+
+      document.getElementById('email-send-btn').addEventListener('click', function() {
+        var toEmail = document.getElementById('email-to-input').value.trim();
+        if (!toEmail || !toEmail.includes('@')) {
+          document.getElementById('email-status').innerHTML = '<span style="color:#f87171;">Please enter a valid email address.</span>';
+          return;
+        }
+        var r = window._lastResults;
+        var text = buildReportText(r.score, r.label, r.details);
+        var subject = 'My Alcohol Risk Gene Report \u2014 ' + r.label + ' Risk (' + r.score + '/100)';
+        var btn = document.getElementById('email-send-btn');
+        var statusEl = document.getElementById('email-status');
+        btn.textContent = 'Sending\u2026';
+        btn.disabled = true;
+        statusEl.innerHTML = '<span style="color:#64748b;">Sending\u2026</span>';
+
+        emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+          to_email: toEmail,
+          subject:  subject,
+          message:  text
+        }).then(function() {
+          statusEl.innerHTML = '<span style="color:#4ade80;">&#x2705; Report sent to ' + toEmail + '</span>';
+          btn.textContent = '&#x2705; Sent!';
+          setTimeout(function() { document.getElementById('email-send-modal').remove(); }, 2500);
+        }).catch(function(err) {
+          console.error('EmailJS error:', err);
+          statusEl.innerHTML = '<span style="color:#f87171;">&#x26a0;&#xfe0f; Send failed. Check your EmailJS config or try Copy instead.</span>';
+          btn.textContent = 'Send Report';
+          btn.disabled = false;
+        });
+      });
+
+      document.getElementById('email-to-input').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') document.getElementById('email-send-btn').click();
+      });
+      setTimeout(function() { document.getElementById('email-to-input').focus(); }, 50);
+    }
+
+    function showEmailSetupNotice() {
+      alert('Email sending requires a free EmailJS account.\n\n' +
+        '1. Sign up at emailjs.com (free, 200 emails/month)\n' +
+        '2. Connect your Gmail or Outlook\n' +
+        '3. Create a template with variables: {{to_email}}, {{subject}}, {{message}}\n' +
+        '4. Copy your Public Key, Service ID, and Template ID into this file\n\n' +
+        'Look for the EMAILJS CONFIG section near the bottom of index.html.');
+    }
   </script>
 </body>
 </html>
