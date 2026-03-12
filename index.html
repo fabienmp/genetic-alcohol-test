@@ -9,154 +9,343 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: #0f172a;
+      background: #0a0f1a;
       color: #e2e8f0;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
+      position: relative;
+      overflow-x: hidden;
     }
 
-    .screen { display: none; max-width: 680px; width: 100%; }
+    /* ── Atmospheric background ─────────────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 70% 40%, rgba(180, 90, 20, 0.18) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 40% at 20% 70%, rgba(120, 50, 10, 0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 100% 80% at 50% 100%, rgba(30, 15, 5, 0.6) 0%, transparent 70%),
+        linear-gradient(160deg, #0a0f1a 0%, #0d1220 40%, #0f0a06 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Subtle grain texture */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+    }
+
+    /* Floating amber orb — whiskey glow */
+    .bg-orb {
+      position: fixed;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(200, 100, 20, 0.08) 0%, transparent 70%);
+      top: -100px;
+      right: -150px;
+      pointer-events: none;
+      z-index: 0;
+      animation: orb-pulse 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes orb-pulse {
+      from { transform: scale(1) translateY(0); opacity: 0.6; }
+      to   { transform: scale(1.15) translateY(30px); opacity: 1; }
+    }
+
+    /* ── Layout ─────────────────────────────────────────────────────────── */
+    .app-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .screen { display: none; width: 100%; }
     .screen.active { display: block; }
     .hidden { display: none !important; }
 
-    h1 { font-size: 2rem; margin-bottom: 0.5rem; color: #f1f5f9; }
-    h2 { font-size: 1.6rem; margin-bottom: 1.5rem; color: #f1f5f9; }
-    .subtitle { color: #94a3b8; margin-bottom: 1.5rem; font-size: 1.1rem; }
-
-    .privacy-badge {
-      background: #1e3a2f; border: 1px solid #22c55e; color: #86efac;
-      padding: 10px 16px; border-radius: 8px; margin-bottom: 2rem;
-      font-size: 0.9rem;
+    /* ── Typography ─────────────────────────────────────────────────────── */
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 0.4rem;
+      color: #f1f5f9;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
     }
+    h2 { font-size: 1.6rem; margin-bottom: 1.5rem; color: #f1f5f9; letter-spacing: -0.01em; }
+    .subtitle { color: #94a3b8; margin-bottom: 1.5rem; font-size: 1.05rem; line-height: 1.5; }
 
-    .cta-group { display: flex; flex-direction: column; gap: 12px; }
+    /* ── Privacy badge ──────────────────────────────────────────────────── */
+    .privacy-badge {
+      background: rgba(20, 83, 45, 0.5);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      backdrop-filter: blur(4px);
+    }
+    .privacy-badge strong { color: #4ade80; }
+    .privacy-badge ul { margin: 6px 0 0 16px; }
+    .privacy-badge li { margin-bottom: 2px; }
+
+    /* ── Buttons ────────────────────────────────────────────────────────── */
+    .cta-group { display: flex; flex-direction: column; gap: 12px; margin-top: 1.5rem; }
 
     .btn-primary {
-      background: #3b82f6; color: white; border: none;
-      padding: 14px 24px; border-radius: 10px; font-size: 1rem;
-      cursor: pointer; transition: background 0.2s;
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: white; border: none;
+      padding: 15px 24px; border-radius: 10px; font-size: 1rem;
+      cursor: pointer; transition: all 0.2s;
+      box-shadow: 0 4px 20px rgba(180, 83, 9, 0.3);
+      font-weight: 600;
     }
-    .btn-primary:hover { background: #2563eb; }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      box-shadow: 0 4px 28px rgba(180, 83, 9, 0.5);
+      transform: translateY(-1px);
+    }
 
     .btn-secondary {
-      background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
-      padding: 14px 24px; border-radius: 10px; font-size: 1rem;
-      cursor: pointer; transition: background 0.2s;
+      background: rgba(30, 41, 59, 0.8); color: #cbd5e1;
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      padding: 15px 24px; border-radius: 10px; font-size: 1rem;
+      cursor: pointer; transition: all 0.2s;
+      backdrop-filter: blur(4px);
     }
-    .btn-secondary:hover { background: #334155; }
+    .btn-secondary:hover { background: rgba(51, 65, 85, 0.9); transform: translateY(-1px); }
 
-    .btn-link { background: none; border: none; color: #64748b; cursor: pointer; text-decoration: underline; font-size: 0.9rem; margin-top: 8px; }
+    .btn-link {
+      background: none; border: none; color: #64748b;
+      cursor: pointer; text-decoration: underline;
+      font-size: 0.9rem; margin-top: 4px;
+    }
+    .btn-link:hover { color: #94a3b8; }
 
-    .collapsible { background: #1e293b; border-radius: 10px; padding: 16px; margin-top: 1rem; }
-    .collapsible h3 { color: #93c5fd; margin-bottom: 8px; font-size: 0.95rem; }
-    .collapsible p { color: #94a3b8; font-size: 0.9rem; margin-bottom: 6px; line-height: 1.5; }
+    /* ── Collapsible guide ──────────────────────────────────────────────── */
+    .collapsible {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(51, 65, 85, 0.5);
+      border-radius: 10px; padding: 16px; margin-top: 1rem;
+      backdrop-filter: blur(4px);
+    }
+    .collapsible h3 { color: #93c5fd; margin-bottom: 10px; font-size: 0.95rem; }
+    .collapsible p { color: #94a3b8; font-size: 0.88rem; margin-bottom: 8px; line-height: 1.5; }
+    .collapsible p:last-child { margin-bottom: 0; }
+    .guide-toggle {
+      color: #64748b; font-size: 0.85rem; cursor: pointer;
+      margin-top: 14px; display: block; user-select: none;
+      transition: color 0.2s;
+    }
+    .guide-toggle:hover { color: #94a3b8; }
 
-    .progress-bar { background: #1e293b; border-radius: 99px; height: 8px; margin-bottom: 8px; }
-    #progress-fill { background: #3b82f6; height: 100%; border-radius: 99px; transition: width 0.3s; }
+    /* ── Progress bar ───────────────────────────────────────────────────── */
+    .progress-bar {
+      background: rgba(30, 41, 59, 0.8);
+      border-radius: 99px; height: 6px; margin-bottom: 8px;
+    }
+    #progress-fill {
+      background: linear-gradient(90deg, #d97706, #f59e0b);
+      height: 100%; border-radius: 99px; transition: width 0.4s ease;
+    }
     #progress-label { color: #64748b; font-size: 0.85rem; margin-bottom: 1.5rem; }
 
-    #question-card { background: #1e293b; border-radius: 14px; padding: 24px; margin-bottom: 1.5rem; }
-    #question-card h3 { color: #93c5fd; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
-    #question-card p.question-text { font-size: 1.1rem; line-height: 1.6; margin-bottom: 1.5rem; }
+    /* ── Question card ──────────────────────────────────────────────────── */
+    #question-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+      border-radius: 16px; padding: 28px; margin-bottom: 1.5rem;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+    #question-card h3 {
+      color: #f59e0b; font-size: 0.78rem;
+      text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px;
+    }
+    #question-card p.question-text {
+      font-size: 1.1rem; line-height: 1.65; margin-bottom: 1.5rem; color: #e2e8f0;
+    }
     .answer-options { display: flex; flex-direction: column; gap: 10px; }
     .answer-btn {
-      background: #0f172a; border: 1px solid #334155; color: #cbd5e1;
-      padding: 12px 16px; border-radius: 8px; text-align: left; cursor: pointer;
-      transition: all 0.2s;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      color: #cbd5e1; padding: 12px 16px; border-radius: 8px;
+      text-align: left; cursor: pointer; transition: all 0.2s; font-size: 0.95rem;
     }
-    .answer-btn:hover { border-color: #3b82f6; color: #93c5fd; }
-    .answer-btn.selected { border-color: #3b82f6; background: #1e3a5f; color: #93c5fd; }
-    .tip-toggle { color: #475569; font-size: 0.85rem; cursor: pointer; margin-top: 12px; display: block; }
-    .tip-text { color: #64748b; font-size: 0.85rem; margin-top: 8px; font-style: italic; }
+    .answer-btn:hover { border-color: #d97706; color: #fde68a; background: rgba(180, 83, 9, 0.1); }
+    .answer-btn.selected {
+      border-color: #d97706; background: rgba(180, 83, 9, 0.2);
+      color: #fde68a; box-shadow: 0 0 0 1px rgba(217, 119, 6, 0.3);
+    }
+    .tip-toggle {
+      color: #475569; font-size: 0.82rem; cursor: pointer;
+      margin-top: 14px; display: block; user-select: none; transition: color 0.2s;
+    }
+    .tip-toggle:hover { color: #64748b; }
+    .tip-text {
+      color: #64748b; font-size: 0.82rem;
+      margin-top: 8px; font-style: italic; line-height: 1.5;
+    }
 
     .nav-buttons { display: flex; gap: 12px; }
 
-    #score-display { text-align: center; margin-bottom: 2rem; }
-    #score-number { font-size: 5rem; font-weight: 700; line-height: 1; }
-    #score-label { font-size: 1.4rem; font-weight: 600; margin-top: 4px; }
-    .score-low    { color: #4ade80; }
+    /* ── Score display ──────────────────────────────────────────────────── */
+    #score-display {
+      text-align: center; margin-bottom: 2rem;
+      padding: 2rem;
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 16px;
+      border: 1px solid rgba(51, 65, 85, 0.4);
+      backdrop-filter: blur(8px);
+    }
+    #score-number { font-size: 5.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em; }
+    #score-label  { font-size: 1.4rem; font-weight: 600; margin-top: 6px; letter-spacing: 0.02em; text-transform: uppercase; }
+    .score-low      { color: #4ade80; }
     .score-moderate { color: #facc15; }
     .score-elevated { color: #fb923c; }
-    .score-high   { color: #f87171; }
+    .score-high     { color: #f87171; }
 
-    #gene-cards { display: flex; flex-direction: column; gap: 12px; margin-bottom: 1.5rem; }
-    .gene-card { background: #1e293b; border-radius: 12px; padding: 16px; border-left: 4px solid #334155; }
+    /* ── Gene cards ─────────────────────────────────────────────────────── */
+    #gene-cards { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.5rem; }
+    .gene-card {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(51, 65, 85, 0.5);
+      border-radius: 12px; padding: 16px;
+      border-left: 4px solid #334155;
+      backdrop-filter: blur(4px);
+    }
     .gene-card.risk-low      { border-left-color: #4ade80; }
     .gene-card.risk-moderate { border-left-color: #facc15; }
     .gene-card.risk-elevated { border-left-color: #fb923c; }
     .gene-card.risk-high     { border-left-color: #f87171; }
     .gene-card.risk-unknown  { border-left-color: #475569; }
-    .gene-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; flex-wrap: wrap; gap: 6px; }
-    .gene-name { font-weight: 700; font-size: 1rem; }
-    .gene-pathway { font-size: 0.75rem; color: #64748b; }
-    .gene-variant { font-family: monospace; font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px; }
-    .gene-text { font-size: 0.9rem; color: #cbd5e1; line-height: 1.5; }
-    .risk-badge { font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
-    .risk-badge.Low      { background: #14532d; color: #4ade80; }
-    .risk-badge.Moderate { background: #713f12; color: #facc15; }
-    .risk-badge.Elevated { background: #7c2d12; color: #fb923c; }
-    .risk-badge.High     { background: #7f1d1d; color: #f87171; }
-    .risk-badge.Unknown  { background: #1e293b; color: #64748b; border: 1px solid #334155; }
+    .gene-header {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;
+    }
+    .gene-name { font-weight: 700; font-size: 1rem; color: #f1f5f9; }
+    .gene-pathway { font-size: 0.72rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; }
+    .gene-variant { font-family: monospace; font-size: 0.82rem; color: #94a3b8; margin-bottom: 6px; }
+    .gene-text { font-size: 0.88rem; color: #cbd5e1; line-height: 1.55; }
+    .risk-badge { font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 99px; letter-spacing: 0.03em; }
+    .risk-badge.Low      { background: rgba(20, 83, 45, 0.7);  color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.3); }
+    .risk-badge.Moderate { background: rgba(113, 63, 18, 0.7); color: #facc15; border: 1px solid rgba(250, 204, 21, 0.3); }
+    .risk-badge.Elevated { background: rgba(124, 45, 18, 0.7); color: #fb923c; border: 1px solid rgba(251, 146, 60, 0.3); }
+    .risk-badge.High     { background: rgba(127, 29, 29, 0.7); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.3); }
+    .risk-badge.Unknown  { background: rgba(30, 41, 59, 0.7);  color: #64748b; border: 1px solid rgba(71, 85, 105, 0.5); }
 
-    #summary-text { color: #94a3b8; line-height: 1.7; margin-bottom: 1.5rem; font-size: 0.95rem; }
-    .disclaimer { background: #1e293b; border-radius: 8px; padding: 12px 16px; font-size: 0.8rem; color: #64748b; margin-bottom: 1.5rem; line-height: 1.5; }
-    .action-buttons { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
-    .action-buttons .btn-primary, .action-buttons .btn-secondary { width: 100%; text-align: center; }
+    /* ── Summary & disclaimer ───────────────────────────────────────────── */
+    #summary-text {
+      color: #94a3b8; line-height: 1.75;
+      margin-bottom: 1.5rem; font-size: 0.95rem;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 10px;
+      border: 1px solid rgba(51, 65, 85, 0.3);
+    }
+    .disclaimer {
+      background: rgba(30, 41, 59, 0.5);
+      border-radius: 8px; padding: 12px 16px;
+      font-size: 0.78rem; color: #64748b;
+      margin-bottom: 1.5rem; line-height: 1.55;
+      border: 1px solid rgba(51, 65, 85, 0.3);
+    }
+    .action-buttons {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 10px; width: 100%;
+    }
+    .action-buttons .btn-primary,
+    .action-buttons .btn-secondary { width: 100%; text-align: center; }
   </style>
 </head>
 <body>
-  <!-- SCREEN 1: Welcome -->
-  <div id="screen-welcome" class="screen active">
-    <h1>&#x1f9ec; Alcohol Risk Gene Assessment</h1>
-    <p class="subtitle">Understand your genetic predisposition to alcohol risk</p>
-    <div class="privacy-badge">&#x1f512; Your data never leaves this browser. Nothing is uploaded.</div>
-    <div class="cta-group">
-      <button id="btn-upload" class="btn-primary">&#x1f4c1; Upload 23andMe Raw Data</button>
-      <button id="btn-manual" class="btn-secondary">&#x270f;&#xfe0f; Answer Questions Manually</button>
-    </div>
-    <input type="file" id="file-input" accept=".txt" style="display:none">
-    <div id="upload-guide" class="collapsible hidden">
-      <h3>How to export your raw data</h3>
-      <p><strong>23andMe:</strong> Account &rarr; Settings &rarr; 23andMe Data &rarr; Download Raw Data</p>
-      <p><strong>AncestryDNA:</strong> DNA &rarr; Settings &rarr; Download Raw DNA Data</p>
-      <p><strong>MyHeritage:</strong> DNA &rarr; Manage DNA Kits &rarr; Download</p>
-    </div>
-  </div>
+  <div class="bg-orb"></div>
 
-  <!-- SCREEN 2: Manual questionnaire -->
-  <div id="screen-questionnaire" class="screen hidden">
-    <div class="progress-bar"><div id="progress-fill"></div></div>
-    <p id="progress-label">Gene 1 of 7</p>
-    <div id="question-card"></div>
-    <div class="nav-buttons">
-      <button id="btn-prev" class="btn-secondary">&larr; Back</button>
-      <button id="btn-next" class="btn-primary">Next &rarr;</button>
-    </div>
-  </div>
+  <div class="app-wrapper">
 
-  <!-- SCREEN 3: Results -->
-  <div id="screen-results" class="screen hidden">
-    <h2>Your Genetic Alcohol Risk Report</h2>
-    <div id="score-display">
-      <div id="score-number">--</div>
-      <div id="score-label">--</div>
+    <!-- SCREEN 1: Welcome -->
+    <div id="screen-welcome" class="screen active">
+      <h1>&#x1f9ec; Alcohol Risk<br>Gene Assessment</h1>
+      <p class="subtitle">Understand your genetic predisposition to alcohol risk across 7 key genes.</p>
+
+      <div class="privacy-badge">
+        <strong>&#x1f512; 100% Private &mdash; Your genetic data never leaves your device.</strong>
+        <ul>
+          <li>All analysis runs entirely in your browser</li>
+          <li>No data is sent to any server</li>
+          <li>No cookies, no tracking, no storage</li>
+          <li>You can disconnect from the internet and it still works</li>
+        </ul>
+      </div>
+
+      <div class="cta-group">
+        <button id="btn-upload" class="btn-primary">&#x1f4c1; Upload 23andMe Raw Data</button>
+        <span class="guide-toggle" id="guide-toggle" onclick="document.getElementById('upload-guide').classList.toggle('hidden')">
+          &#x1f4d6; How to export my raw data &#x25be;
+        </span>
+        <div id="upload-guide" class="collapsible hidden">
+          <h3>Exporting your raw DNA data</h3>
+          <p><strong>23andMe:</strong> Account &rarr; Settings &rarr; 23andMe Data &rarr; Download Raw Data &rarr; select &ldquo;All DNA Data&rdquo;</p>
+          <p><strong>AncestryDNA:</strong> DNA &rarr; Settings &rarr; Download Raw DNA Data &rarr; Confirm identity</p>
+          <p><strong>MyHeritage:</strong> DNA &rarr; Manage DNA Kits &rarr; Actions &rarr; Download Raw DNA Data</p>
+          <p style="margin-top:10px; color:#64748b; font-size:0.82rem;">&#x26a0;&#xfe0f; AncestryDNA format is best-effort. If results look wrong, use manual mode instead.</p>
+        </div>
+        <button id="btn-manual" class="btn-secondary">&#x270f;&#xfe0f; Answer Questions Manually</button>
+      </div>
+      <input type="file" id="file-input" accept=".txt" style="display:none">
     </div>
-    <div id="gene-cards"></div>
-    <p id="summary-text"></p>
-    <div class="disclaimer">&#x26a0;&#xfe0f; This tool is for educational purposes only. It is not a medical diagnosis. Consult a healthcare provider before making any health decisions.</div>
-    <div class="action-buttons">
-      <button id="btn-copy" class="btn-secondary">&#x1f4cb; Copy Summary</button>
-      <button id="btn-email" class="btn-primary">&#x1f4e7; Email Myself</button>
-      <button id="btn-restart" class="btn-link">Start Over</button>
+
+    <!-- SCREEN 2: Manual questionnaire -->
+    <div id="screen-questionnaire" class="screen hidden">
+      <div class="progress-bar"><div id="progress-fill"></div></div>
+      <p id="progress-label">Gene 1 of 7</p>
+      <div id="question-card"></div>
+      <div class="nav-buttons">
+        <button id="btn-prev" class="btn-secondary">&larr; Back</button>
+        <button id="btn-next" class="btn-primary">Next &rarr;</button>
+      </div>
     </div>
-  </div>
+
+    <!-- SCREEN 3: Results -->
+    <div id="screen-results" class="screen hidden">
+      <h2>Your Genetic Alcohol Risk Report</h2>
+      <div id="score-display">
+        <div id="score-number">--</div>
+        <div id="score-label">--</div>
+      </div>
+      <div id="gene-cards"></div>
+      <p id="summary-text"></p>
+      <div class="disclaimer">
+        &#x26a0;&#xfe0f; <strong>Educational purposes only.</strong> This is not a medical diagnosis.
+        Genetics is one factor among many &mdash; lifestyle, environment, and history all matter.
+        Consult a healthcare provider before making any health decisions.
+      </div>
+      <div class="action-buttons">
+        <button id="btn-copy" class="btn-secondary">&#x1f4cb; Copy Summary</button>
+        <button id="btn-email" class="btn-primary">&#x1f4e7; Email Myself</button>
+        <button id="btn-restart" class="btn-link">&#x21ba; Start Over</button>
+      </div>
+    </div>
+
+  </div><!-- /.app-wrapper -->
 
   <script>
-    // -- GENE DATA --
-    const GENES = [
+    // ── GENE DATA ──────────────────────────────────────────────────────────
+    var GENES = [
       {
         id: 'OPRM1', rsid: 'rs1799971', pathway: 'Reward',
         question: 'Do you feel a strong rush of pleasure or euphoria when you drink alcohol?',
@@ -164,7 +353,7 @@
         variants: {
           'A;A': { risk: 0,  label: 'Low',      text: 'Standard opioid receptor function. Alcohol reward is typical.' },
           'A;G': { risk: 10, label: 'Moderate', text: 'One copy of G allele. Slightly heightened alcohol reward response.' },
-          'G;G': { risk: 15, label: 'Elevated', text: 'Two G alleles. Stronger euphoric response to alcohol \u2014 higher dependence risk.' },
+          'G;G': { risk: 15, label: 'Elevated', text: 'Two G alleles. Stronger euphoric response to alcohol \u2014 higher dependence risk.' }
         },
         weight: 15
       },
@@ -175,7 +364,7 @@
         variants: {
           'A;A': { risk: 20, label: 'High',     text: 'Slow alcohol metabolism. Alcohol stays in your system longer, increasing consumption and dependence risk.' },
           'A;G': { risk: 10, label: 'Moderate', text: 'Intermediate metabolism speed.' },
-          'G;G': { risk: 0,  label: 'Low',      text: 'Fast metabolism. Alcohol clears quickly, reducing dependence risk.' },
+          'G;G': { risk: 0,  label: 'Low',      text: 'Fast metabolism. Alcohol clears quickly, reducing dependence risk.' }
         },
         weight: 20
       },
@@ -186,7 +375,7 @@
         variants: {
           'G;G': { risk: 0,  label: 'Low',      text: 'Normal acetaldehyde metabolism. Standard alcohol tolerance.' },
           'A;G': { risk: 15, label: 'Elevated', text: 'One deficient ALDH2 copy. Acetaldehyde builds up \u2014 flushing, nausea. Reduced dependence risk but higher cancer risk if you drink.' },
-          'A;A': { risk: 20, label: 'High',     text: 'Severely deficient ALDH2. Strong flushing reaction. Drinking carries significant health risks.' },
+          'A;A': { risk: 20, label: 'High',     text: 'Severely deficient ALDH2. Strong flushing reaction. Drinking carries significant health risks.' }
         },
         weight: 20
       },
@@ -197,7 +386,7 @@
         variants: {
           'G;G': { risk: 0,  label: 'Low',      text: 'Val/Val \u2014 fast dopamine clearance. Stable stress response, lower stress-drinking tendency.' },
           'A;G': { risk: 5,  label: 'Low',      text: 'Val/Met \u2014 intermediate dopamine regulation.' },
-          'A;A': { risk: 10, label: 'Moderate', text: 'Met/Met \u2014 slower dopamine clearance. Higher prefrontal dopamine, greater stress sensitivity and stress-driven drinking risk.' },
+          'A;A': { risk: 10, label: 'Moderate', text: 'Met/Met \u2014 slower dopamine clearance. Higher prefrontal dopamine, greater stress sensitivity and stress-driven drinking risk.' }
         },
         weight: 10
       },
@@ -208,7 +397,7 @@
         variants: {
           'G;G': { risk: 0,  label: 'Low',      text: 'Low-risk GABRA2 variant. Standard GABA receptor response to alcohol.' },
           'A;G': { risk: 8,  label: 'Moderate', text: 'One risk allele. Slightly enhanced anxiety relief from alcohol.' },
-          'A;A': { risk: 15, label: 'Elevated', text: 'High-risk GABRA2 variant. Alcohol provides strong anxiety relief \u2014 significant dependence susceptibility.' },
+          'A;A': { risk: 15, label: 'Elevated', text: 'High-risk GABRA2 variant. Alcohol provides strong anxiety relief \u2014 significant dependence susceptibility.' }
         },
         weight: 15
       },
@@ -219,7 +408,7 @@
         variants: {
           'C;C': { risk: 0,  label: 'Low',      text: 'No Taq1A variant. Normal dopamine receptor density, standard reward sensitivity.' },
           'C;T': { risk: 10, label: 'Moderate', text: 'One Taq1A allele. Reduced D2 receptor density, increased craving susceptibility.' },
-          'T;T': { risk: 15, label: 'Elevated', text: 'Two Taq1A alleles. Significantly reduced D2 receptors \u2014 strong craving and dependence risk.' },
+          'T;T': { risk: 15, label: 'Elevated', text: 'Two Taq1A alleles. Significantly reduced D2 receptors \u2014 strong craving and dependence risk.' }
         },
         weight: 15
       },
@@ -230,15 +419,15 @@
         variants: {
           'ins;ins': { risk: 0,  label: 'Low',      text: 'L/L \u2014 long/long serotonin transporter. Resilient stress response, lower emotional drinking tendency.' },
           'del;ins': { risk: 5,  label: 'Low',      text: 'L/S \u2014 intermediate serotonin regulation.' },
-          'del;del': { risk: 10, label: 'Moderate', text: 'S/S \u2014 short/short variant. Higher stress sensitivity and emotional drinking risk.' },
+          'del;del': { risk: 10, label: 'Moderate', text: 'S/S \u2014 short/short variant. Higher stress sensitivity and emotional drinking risk.' }
         },
         weight: 10
       }
     ];
 
-    // -- SCORING --
+    // ── SCORING ────────────────────────────────────────────────────────────
     function computeScore(results) {
-      const MAX_POSSIBLE = GENES.reduce(function(sum, g) {
+      var MAX_POSSIBLE = GENES.reduce(function(sum, g) {
         return sum + Math.max.apply(null, Object.values(g.variants).map(function(v) { return v.risk; }));
       }, 0);
 
@@ -262,7 +451,7 @@
       return { score: score, label: label, details: details };
     }
 
-    // -- SCREEN MANAGEMENT --
+    // ── SCREEN MANAGEMENT ──────────────────────────────────────────────────
     function showScreen(id) {
       document.querySelectorAll('.screen').forEach(function(s) {
         s.classList.remove('active');
@@ -274,7 +463,23 @@
       window.scrollTo(0, 0);
     }
 
-    // -- 23andMe PARSER --
+    // ── 23andMe PARSER ─────────────────────────────────────────────────────
+    function normalizeGenotype(rawGeno) {
+      var g = rawGeno.trim();
+      // Handle insertion/deletion notation for SLC6A4 (rs4795541)
+      // 23andMe reports: I = insertion, D = deletion, II, DD, ID, DI
+      if (/^[ID]{1,2}$/.test(g)) {
+        var alleles = g.split('').map(function(a) { return a === 'I' ? 'ins' : 'del'; });
+        return alleles.sort().join(';');
+      }
+      // Standard SNP: 2 nucleotide chars (e.g. AG, GG, AA)
+      if (/^[ACGT]{2}$/.test(g)) {
+        return g.split('').sort().join(';');
+      }
+      // Fallback: return as-is with semicolon separator
+      return g;
+    }
+
     function parse23andMe(fileText) {
       var rsidMap = {};
       GENES.forEach(function(g) { rsidMap[g.rsid] = g.id; });
@@ -284,29 +489,22 @@
 
       for (var i = 0; i < lines.length; i++) {
         var line = lines[i];
-        if (line.startsWith('#') || !line.trim()) continue;
+        if (line.charAt(0) === '#' || !line.trim()) continue;
         var parts = line.split('\t');
         if (parts.length < 4) continue;
         var rsid = parts[0].trim();
         var genotype = parts[3].trim();
-        if (rsidMap[rsid]) {
-          // Normalize: sort alleles alphabetically so A;G and G;A are treated the same
-          var alleles = genotype.split('').sort().join(';');
-          results[rsidMap[rsid]] = alleles;
+        if (rsidMap[rsid] && genotype && genotype !== '--') {
+          results[rsidMap[rsid]] = normalizeGenotype(genotype);
         }
       }
       return results;
     }
 
-    // -- FILE UPLOAD --
+    // ── FILE UPLOAD ────────────────────────────────────────────────────────
     document.getElementById('btn-upload').addEventListener('click', function() {
       document.getElementById('file-input').click();
     });
-
-    // Add guide toggle after upload button
-    document.getElementById('btn-upload').insertAdjacentHTML('afterend',
-      '<p class="tip-toggle" id="guide-toggle" style="margin-top:12px;" onclick="document.getElementById(\'upload-guide\').classList.toggle(\'hidden\')">&#x1f4d6; How to export my raw data &#x25be;</p>'
-    );
 
     document.getElementById('file-input').addEventListener('change', function(e) {
       var file = e.target.files[0];
@@ -316,18 +514,18 @@
         var results = parse23andMe(ev.target.result);
         var found = Object.keys(results).length;
         if (found === 0) {
-          alert('No matching gene variants found in this file. Please try manual mode or check that this is a 23andMe raw data file.');
+          alert('No matching gene variants found in this file.\n\nPlease check:\n- Is this a 23andMe raw data .txt file?\n- Try manual mode if you have a different format.');
           return;
         }
         if (found < 4) {
-          if (!confirm('Only ' + found + ' of 7 genes were found in your file. Results may be incomplete. Continue anyway?')) return;
+          if (!confirm('Only ' + found + ' of 7 genes were found in your file.\nResults may be incomplete. Continue anyway?')) return;
         }
         showResults(computeScore(results));
       };
       reader.readAsText(file);
     });
 
-    // -- MANUAL QUESTIONNAIRE --
+    // ── MANUAL QUESTIONNAIRE ───────────────────────────────────────────────
     var currentGene = 0;
     var manualAnswers = {};
 
@@ -341,24 +539,29 @@
       var gene = GENES[currentGene];
       var pct = ((currentGene + 1) / GENES.length) * 100;
       document.getElementById('progress-fill').style.width = pct + '%';
-      document.getElementById('progress-label').textContent = 'Gene ' + (currentGene + 1) + ' of ' + GENES.length + ': ' + gene.id;
+      document.getElementById('progress-label').textContent =
+        'Gene ' + (currentGene + 1) + ' of ' + GENES.length + ': ' + gene.id;
 
       var card = document.getElementById('question-card');
-      var options = Object.entries(gene.variants)
-        .map(function(entry) {
-          var key = entry[0];
-          var val = entry[1];
-          var selected = manualAnswers[gene.id] === key ? ' selected' : '';
-          return '<button class="answer-btn' + selected + '" data-key="' + key + '">' + val.label + ' \u2014 ' + val.text.split('.')[0] + '</button>';
-        })
-        .join('');
+      var options = Object.entries(gene.variants).map(function(entry) {
+        var key = entry[0];
+        var val = entry[1];
+        var selected = manualAnswers[gene.id] === key ? ' selected' : '';
+        return '<button class="answer-btn' + selected + '" data-key="' + key + '">' +
+          val.label + ' \u2014 ' + val.text.split('.')[0] + '</button>';
+      }).join('');
 
       card.innerHTML =
-        '<h3>' + gene.id + ' \u00b7 ' + gene.pathway + '</h3>' +
+        '<h3>' + gene.id + ' &nbsp;\u00b7&nbsp; ' + gene.pathway + '</h3>' +
         '<p class="question-text">' + gene.question + '</p>' +
         '<div class="answer-options">' + options + '</div>' +
-        '<span class="tip-toggle" onclick="this.nextElementSibling.classList.toggle(\'hidden\')">&#x1f4a1; How to find this on 23andMe &#x25be;</span>' +
-        '<p class="tip-text hidden">' + gene.tip23 + '</p>';
+        '<span class="tip-toggle" id="tip-toggle-' + gene.id + '">' +
+          '&#x1f4a1; How to find this on 23andMe &#x25be;</span>' +
+        '<p class="tip-text hidden" id="tip-text-' + gene.id + '">' + gene.tip23 + '</p>';
+
+      document.getElementById('tip-toggle-' + gene.id).addEventListener('click', function() {
+        document.getElementById('tip-text-' + gene.id).classList.toggle('hidden');
+      });
 
       card.querySelectorAll('.answer-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
@@ -369,7 +572,8 @@
       });
 
       document.getElementById('btn-prev').style.visibility = currentGene === 0 ? 'hidden' : 'visible';
-      document.getElementById('btn-next').textContent = currentGene === GENES.length - 1 ? 'See Results \u2192' : 'Next \u2192';
+      document.getElementById('btn-next').textContent =
+        currentGene === GENES.length - 1 ? 'See Results \u2192' : 'Next \u2192';
     }
 
     document.getElementById('btn-manual').addEventListener('click', showQuestionnaire);
@@ -391,7 +595,7 @@
       if (currentGene > 0) { currentGene--; renderQuestion(); }
     });
 
-    // -- RESULTS --
+    // ── RESULTS ────────────────────────────────────────────────────────────
     function showResults(scoreData) {
       var score = scoreData.score;
       var label = scoreData.label;
@@ -419,8 +623,8 @@
       }).join('');
 
       var highRisk = details.filter(function(d) { return d.label === 'High' || d.label === 'Elevated'; });
-      var summaryEl = document.getElementById('summary-text');
       var highGenes = highRisk.map(function(d) { return d.gene.id; }).join(', ');
+      var summaryEl = document.getElementById('summary-text');
 
       if (score <= 25) {
         summaryEl.textContent = 'Your genetic profile suggests a lower predisposition to alcohol-related risks. This does not mean alcohol is without risk \u2014 lifestyle and environment also play major roles.';
@@ -439,10 +643,11 @@
       Object.keys(manualAnswers).forEach(function(k) { delete manualAnswers[k]; });
       currentGene = 0;
       document.getElementById('file-input').value = '';
+      window._lastResults = null;
       showScreen('screen-welcome');
     });
 
-    // -- COPY & EMAIL --
+    // ── COPY & EMAIL ───────────────────────────────────────────────────────
     function buildReportText(score, label, details) {
       var lines = [
         '=== ALCOHOL RISK GENE ASSESSMENT REPORT ===',
@@ -464,6 +669,7 @@
     }
 
     document.getElementById('btn-copy').addEventListener('click', function() {
+      if (!window._lastResults) return;
       var r = window._lastResults;
       var text = buildReportText(r.score, r.label, r.details);
       navigator.clipboard.writeText(text).then(function() {
@@ -476,6 +682,7 @@
     });
 
     document.getElementById('btn-email').addEventListener('click', function() {
+      if (!window._lastResults) return;
       var r = window._lastResults;
       var text = buildReportText(r.score, r.label, r.details);
       var subject = encodeURIComponent('My Alcohol Risk Gene Report \u2014 ' + r.label + ' Risk (' + r.score + '/100)');
