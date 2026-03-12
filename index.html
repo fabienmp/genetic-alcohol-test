@@ -365,7 +365,7 @@
       {
         id: 'OPRM1', rsid: 'rs1799971', pathway: 'Reward',
         question: 'What is your genotype for rs1799971 (OPRM1 \u2014 Opioid Receptor)?',
-        inputHint: '23andMe shows two letters, e.g. \u201cAA\u201d, \u201cAG\u201d, or \u201cGG\u201d \u2014 pick the matching option below.',
+        inputHint: '23andMe shows two letters, e.g. \u201cAA\u201d, \u201cAG\u201d, or \u201cGG\u201d. Note: some platforms report the complement strand \u2014 T/T\u00a0=\u00a0A/A and C/C\u00a0=\u00a0G/G.',
         tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs1799971" \u2192 note the Genotype column (e.g. AA, AG, or GG).',
         variants: {
           'A;A': { risk: 0,  label: 'Low',      genoDisplay: 'A / A', text: 'Standard opioid receptor function. Alcohol reward is typical.' },
@@ -377,7 +377,7 @@
       {
         id: 'ADH1B', rsid: 'rs1229984', pathway: 'Metabolism',
         question: 'What is your genotype for rs1229984 (ADH1B \u2014 Alcohol Dehydrogenase)?',
-        inputHint: '23andMe shows two letters, e.g. \u201cAA\u201d, \u201cAG\u201d, or \u201cGG\u201d \u2014 pick the matching option below.',
+        inputHint: '23andMe shows two letters, e.g. \u201cAA\u201d, \u201cAG\u201d, or \u201cGG\u201d. Note: some platforms report the complement strand \u2014 T/T\u00a0=\u00a0A/A and C/C\u00a0=\u00a0G/G.',
         tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs1229984" \u2192 note the Genotype column (e.g. AA, AG, or GG).',
         variants: {
           'A;A': { risk: 20, label: 'High',     genoDisplay: 'A / A', text: 'Slow alcohol metabolism. Alcohol stays in your system longer, increasing consumption and dependence risk.' },
@@ -425,7 +425,7 @@
       {
         id: 'DRD2', rsid: 'rs1800497', pathway: 'Dopamine Reward',
         question: 'What is your genotype for rs1800497 (DRD2/ANKK1 \u2014 Dopamine Receptor D2)?',
-        inputHint: '23andMe shows two letters, e.g. \u201cCC\u201d, \u201cCT\u201d, or \u201cTT\u201d \u2014 pick the matching option below.',
+        inputHint: '23andMe shows \u201cCC\u201d, \u201cCT\u201d, or \u201cTT\u201d. Complement strand: G/G\u00a0=\u00a0C/C and A/A\u00a0=\u00a0T/T \u2014 all handled automatically.',
         tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs1800497" \u2192 note the Genotype column (e.g. CC, CT, or TT).',
         variants: {
           'C;C': { risk: 0,  label: 'Low',      genoDisplay: 'C / C (no Taq1A)', text: 'Normal dopamine receptor density, standard reward sensitivity.' },
@@ -459,14 +459,14 @@
 
       for (var i = 0; i < GENES.length; i++) {
         var gene = GENES[i];
-        var variant = results[gene.id];
-        if (!variant || !gene.variants[variant]) {
+        var resolved = resolveVariant(gene, results[gene.id]);
+        if (!resolved) {
           details.push({ gene: gene, variant: 'Unknown', risk: 0, label: 'Unknown', text: 'Variant not found or not in database.' });
           continue;
         }
-        var v = gene.variants[variant];
+        var v = gene.variants[resolved];
         raw += v.risk;
-        details.push({ gene: gene, variant: variant, risk: v.risk, label: v.label, text: v.text });
+        details.push({ gene: gene, variant: resolved, risk: v.risk, label: v.label, text: v.text });
       }
 
       var score = Math.round((raw / MAX_POSSIBLE) * 100);
@@ -484,6 +484,24 @@
       el.classList.remove('hidden');
       el.classList.add('active');
       window.scrollTo(0, 0);
+    }
+
+    // ── COMPLEMENT HANDLING ────────────────────────────────────────────────
+    var COMPLEMENT = { A:'T', T:'A', G:'C', C:'G' };
+
+    function complementGenotype(geno) {
+      // e.g. 'A;G' → 'C;T', then re-sort → 'C;T'
+      return geno.split(';').map(function(a) {
+        return COMPLEMENT[a] || a;
+      }).sort().join(';');
+    }
+
+    function resolveVariant(gene, rawGeno) {
+      if (!rawGeno) return null;
+      if (gene.variants[rawGeno]) return rawGeno;
+      var comp = complementGenotype(rawGeno);
+      if (gene.variants[comp]) return comp;
+      return null;
     }
 
     // ── 23andMe PARSER ─────────────────────────────────────────────────────
