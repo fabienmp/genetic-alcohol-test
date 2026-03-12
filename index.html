@@ -198,6 +198,15 @@
     .geno-desc {
       display: block; font-size: 0.82rem; color: #94a3b8; line-height: 1.4;
     }
+    .input-hint {
+      font-size: 0.85rem; line-height: 1.5;
+      color: #94a3b8;
+      background: rgba(217, 119, 6, 0.08);
+      border: 1px solid rgba(217, 119, 6, 0.2);
+      border-radius: 7px; padding: 9px 12px;
+      margin-bottom: 1.2rem;
+    }
+
     .tip-toggle {
       color: #475569; font-size: 0.82rem; cursor: pointer;
       margin-top: 14px; display: block; user-select: none; transition: color 0.2s;
@@ -356,6 +365,7 @@
       {
         id: 'OPRM1', rsid: 'rs1799971', pathway: 'Reward',
         question: 'What is your genotype for rs1799971 (OPRM1 \u2014 Opioid Receptor)?',
+        inputHint: '23andMe shows two letters, e.g. \u201cAA\u201d, \u201cAG\u201d, or \u201cGG\u201d \u2014 pick the matching option below.',
         tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs1799971" \u2192 note the Genotype column (e.g. AA, AG, or GG).',
         variants: {
           'A;A': { risk: 0,  label: 'Low',      genoDisplay: 'A / A', text: 'Standard opioid receptor function. Alcohol reward is typical.' },
@@ -367,6 +377,7 @@
       {
         id: 'ADH1B', rsid: 'rs1229984', pathway: 'Metabolism',
         question: 'What is your genotype for rs1229984 (ADH1B \u2014 Alcohol Dehydrogenase)?',
+        inputHint: '23andMe shows two letters, e.g. \u201cAA\u201d, \u201cAG\u201d, or \u201cGG\u201d \u2014 pick the matching option below.',
         tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs1229984" \u2192 note the Genotype column (e.g. AA, AG, or GG).',
         variants: {
           'A;A': { risk: 20, label: 'High',     genoDisplay: 'A / A', text: 'Slow alcohol metabolism. Alcohol stays in your system longer, increasing consumption and dependence risk.' },
@@ -378,6 +389,7 @@
       {
         id: 'ALDH2', rsid: 'rs671', pathway: 'Metabolism',
         question: 'What is your genotype for rs671 (ALDH2 \u2014 Aldehyde Dehydrogenase)?',
+        inputHint: '23andMe shows two letters, e.g. \u201cGG\u201d, \u201cAG\u201d, or \u201cAA\u201d \u2014 pick the matching option below.',
         tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs671" \u2192 note the Genotype column (e.g. GG, AG, or AA).',
         variants: {
           'G;G': { risk: 0,  label: 'Low',      genoDisplay: 'G / G', text: 'Normal acetaldehyde metabolism. Standard alcohol tolerance.' },
@@ -389,6 +401,7 @@
       {
         id: 'COMT', rsid: 'rs4680', pathway: 'Dopamine/Stress',
         question: 'What is your genotype for rs4680 (COMT \u2014 Catechol-O-Methyltransferase)?',
+        inputHint: '23andMe shows two letters, e.g. \u201cGG\u201d, \u201cAG\u201d, or \u201cAA\u201d \u2014 pick the matching option below.',
         tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs4680" \u2192 note the Genotype column (e.g. GG, AG, or AA).',
         variants: {
           'G;G': { risk: 0,  label: 'Low',      genoDisplay: 'G / G (Val/Val)', text: 'Fast dopamine clearance. Stable stress response, lower stress-drinking tendency.' },
@@ -400,6 +413,7 @@
       {
         id: 'GABRA2', rsid: 'rs279858', pathway: 'GABA/Anxiety',
         question: 'What is your genotype for rs279858 (GABRA2 \u2014 GABA-A Receptor)?',
+        inputHint: '23andMe shows two letters, e.g. \u201cGG\u201d, \u201cAG\u201d, or \u201cAA\u201d \u2014 pick the matching option below.',
         tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs279858" \u2192 note the Genotype column (e.g. GG, AG, or AA).',
         variants: {
           'G;G': { risk: 0,  label: 'Low',      genoDisplay: 'G / G', text: 'Standard GABA receptor response to alcohol.' },
@@ -411,6 +425,7 @@
       {
         id: 'DRD2', rsid: 'rs1800497', pathway: 'Dopamine Reward',
         question: 'What is your genotype for rs1800497 (DRD2/ANKK1 \u2014 Dopamine Receptor D2)?',
+        inputHint: '23andMe shows two letters, e.g. \u201cCC\u201d, \u201cCT\u201d, or \u201cTT\u201d \u2014 pick the matching option below.',
         tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs1800497" \u2192 note the Genotype column (e.g. CC, CT, or TT).',
         variants: {
           'C;C': { risk: 0,  label: 'Low',      genoDisplay: 'C / C (no Taq1A)', text: 'Normal dopamine receptor density, standard reward sensitivity.' },
@@ -422,7 +437,8 @@
       {
         id: 'SLC6A4', rsid: 'rs4795541', pathway: 'Serotonin/Stress',
         question: 'What is your genotype for rs4795541 (SLC6A4 \u2014 Serotonin Transporter)?',
-        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs4795541" \u2192 note the Genotype column (I = insertion/long, D = deletion/short).',
+        inputHint: '\u26a0\ufe0f This gene uses insertion/deletion notation. 23andMe shows \u201cII\u201d, \u201cID\u201d or \u201cDI\u201d, or \u201cDD\u201d \u2014 where I\u00a0=\u00a0insertion (Long) and D\u00a0=\u00a0deletion (Short).',
+        tip23: 'On 23andMe: Browse Raw Data \u2192 search "rs4795541" \u2192 Genotype column shows I or D letters (not A/C/G/T).',
         variants: {
           'ins;ins': { risk: 0,  label: 'Low',      genoDisplay: 'I / I (Long/Long)', text: 'Resilient stress response, lower emotional drinking tendency.' },
           'del;ins': { risk: 5,  label: 'Low',      genoDisplay: 'I / D (Long/Short)', text: 'Intermediate serotonin regulation.' },
@@ -563,6 +579,7 @@
       card.innerHTML =
         '<h3>' + gene.id + ' &nbsp;\u00b7&nbsp; ' + gene.pathway + '</h3>' +
         '<p class="question-text">' + gene.question + '</p>' +
+        '<p class="input-hint">' + gene.inputHint + '</p>' +
         '<div class="answer-options">' + options + '</div>' +
         '<span class="tip-toggle" id="tip-toggle-' + gene.id + '">' +
           '&#x1f4a1; How to find this on 23andMe &#x25be;</span>' +
